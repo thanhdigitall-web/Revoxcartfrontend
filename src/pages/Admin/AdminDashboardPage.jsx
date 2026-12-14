@@ -28,6 +28,7 @@ import { useProducts } from '../../hooks/useProducts';
 import { useReviews } from '../../hooks/useReviews';
 import { useArticles } from '../../hooks/useArticles';
 import { AuthModal } from '../../components/auth/AuthModal';
+import { RevoxLogo } from '../../components/common/RevoxLogo';
 import { ProductFormPanel } from './components/ProductFormPanel';
 import { ArticleFormPanel } from './components/ArticleFormPanel';
 
@@ -567,8 +568,11 @@ export const AdminDashboardPage = () => {
     return (
       <div className="min-h-screen bg-[#F8FAFC] flex items-center justify-center p-4">
         <div className="max-w-md w-full bg-white rounded-3xl p-8 border border-slate-200 shadow-xl text-center space-y-4">
-          <div className="w-16 h-16 rounded-3xl bg-red-50 text-revox-red flex items-center justify-center mx-auto shadow-sm">
-            <Lock className="w-8 h-8" />
+          <div className="flex justify-center pb-1">
+            <RevoxLogo variant="dark" className="h-8 w-auto" />
+          </div>
+          <div className="w-14 h-14 rounded-2xl bg-red-50 text-revox-red flex items-center justify-center mx-auto shadow-sm">
+            <Lock className="w-7 h-7" />
           </div>
           <h2 className="text-2xl font-black text-slate-900">Khu Vực Quản Trị Viên</h2>
           <p className="text-xs text-slate-500 leading-relaxed">
@@ -651,9 +655,11 @@ export const AdminDashboardPage = () => {
           >
             {/* Drawer Header */}
             <div className="px-4 py-3.5 bg-white border-b border-slate-200/80 flex items-center justify-between shrink-0">
-              <div>
-                <p className="text-[10px] font-bold uppercase tracking-wider text-revox-red">REVOX ADMIN</p>
-                <h3 className="text-sm font-black text-slate-900">Danh mục quản trị</h3>
+              <div className="space-y-1">
+                <Link to="/" className="inline-flex items-center" title="Về trang chủ REVOX">
+                  <RevoxLogo variant="dark" className="h-5 w-auto" />
+                </Link>
+                <p className="text-[11px] font-bold text-slate-500">Danh mục quản trị</p>
               </div>
               <button
                 type="button"
@@ -693,7 +699,17 @@ export const AdminDashboardPage = () => {
 
           {/* Left Vertical Sidebar (Desktop only — 100% unchanged) */}
           <aside className="hidden lg:flex w-full lg:w-72 shrink-0 lg:sticky lg:top-8 lg:h-[calc(100vh-4rem)] flex-col justify-between gap-4">
-            {renderSidebarCards(false)}
+            <div className="space-y-3">
+              <div className="bg-white rounded-2xl px-4 py-3.5 border border-slate-200/80 shadow-sm flex items-center justify-between">
+                <Link to="/" className="inline-flex items-center" title="Về trang chủ REVOX">
+                  <RevoxLogo variant="dark" className="h-6 w-auto" />
+                </Link>
+                <span className="px-2 py-0.5 rounded-md bg-red-50 text-revox-red text-[10px] font-extrabold uppercase tracking-wider border border-red-100">
+                  Admin
+                </span>
+              </div>
+              {renderSidebarCards(false)}
+            </div>
 
             {/* Bottom Logout Button */}
             <button

@@ -209,16 +209,16 @@ export const RevoxAtmosphereHero = ({ onOpenConsultation }) => {
             >
               {/* Short crisp copy on Mobile only */}
               <p className="sm:hidden text-white/90 font-medium">
-                Phục hồi &amp; đổi màu da, nhựa nội thất chuẩn OEM.
+                Phục hồi &amp; đổi màu da, nhựa, nỉ nội thất chuẩn OEM.
               </p>
 
-              {/* Full copy on Desktop (unchanged) */}
+              {/* Full copy on Desktop */}
               <div className="hidden sm:block">
                 <p className="text-white/95 font-medium">
-                  Phục hồi, đổi màu da Nappa và đặc trị chảy dính nhựa táp-lô.
+                  Phục hồi &amp; đổi màu da, nhựa, nỉ nội thất ô tô chuyên nghiệp.
                 </p>
                 <p className="text-gray-400 mt-1">
-                  Công nghệ sơn gốc nước chuyên biệt, bền bỉ chuẩn OEM.
+                  Giải pháp sơn &amp; vật tư chuẩn OEM cho garage, detailing studio và chủ xe.
                 </p>
               </div>
             </div>

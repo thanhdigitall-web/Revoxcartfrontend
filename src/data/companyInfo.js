@@ -11,7 +11,7 @@ export const companyInfo = {
   hotlineSecondary: "0795.397.519",
   hotlineSecondaryTel: "0795397519",
   hotlinesText: "0867.626.468 – 0795.397.519",
-  email: "dkarepaint@gmail.com",
+  email: "revoxpaint@gmail.com",
   address: "Lô 12LK8, KTT Cục CSHS Vạn Phúc, P. Hà Đông, Hà Nội",
   addressSecondary: "449 Nguyễn Tất Thành, P. Thanh Khê, TP. Đà Nẵng",
   city: "Hà Nội & Đà Nẵng",
@@ -35,10 +35,10 @@ export const companyInfo = {
   ],
   workingHours: "Thứ 2 - Thứ 7: 08:00 - 18:00 (Hỗ trợ kỹ thuật qua Hotline & Zalo)",
   socials: {
-    facebook: "https://www.facebook.com/profile.php?id=61592756672301",
-    youtube: "https://www.youtube.com/@dkarepaint",
+    facebook: "https://www.facebook.com/revoxvn",
+    tiktok: "https://www.tiktok.com/@revoxpaint",
     zalo: "https://zalo.me/0795397519",
-    email: "mailto:dkarepaint@gmail.com"
+    email: "mailto:revoxpaint@gmail.com"
   },
   copyright: "© 2026 REVOX Việt Nam · Hà Nội & Đà Nẵng",
   stats: [

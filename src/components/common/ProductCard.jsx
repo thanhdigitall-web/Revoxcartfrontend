@@ -6,12 +6,21 @@ import { useCart } from '../../context/CartContext';
 const formatVnd = (amount) =>
   new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(amount);
 
+const getDisplayCode = (code) => {
+  const cleaned = String(code || '').normalize('NFC').trim();
+  if (!cleaned) return '';
+  const lower = cleaned.toLowerCase();
+  if (lower.includes('theo mẫu cung cấp') || lower.includes('theo mau cung cap')) return '';
+  return cleaned;
+};
+
 export const ProductCard = ({ product, onOpenQuote }) => {
   const { addItem } = useCart();
   const [justAdded, setJustAdded] = useState(false);
   const imageSrc = product.imageUrl || product.image || '/images/products/home/revox-vpl-4kg-800.webp';
   const description = product.description || product.summary || product.shortDesc || '';
   const productPrice = Number(product.price) > 0 ? Number(product.price) : 0;
+  const displayCode = getDisplayCode(product.code);
 
   const handleAddToCart = (e) => {
     e.preventDefault();
@@ -40,10 +49,10 @@ export const ProductCard = ({ product, onOpenQuote }) => {
         />
         
         {/* Product Code Badge */}
-        {product.code && (
+        {displayCode && (
           <div className="absolute top-2 left-2 sm:top-3 sm:left-3 z-10">
             <span className="bg-revox-red text-white text-[10px] sm:text-[11px] font-black px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-md sm:rounded-lg shadow-sm tracking-wide uppercase font-mono">
-              {product.code}
+              {displayCode}
             </span>
           </div>
         )}

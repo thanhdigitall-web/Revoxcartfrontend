@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /gio-hang
+
+Sitemap: https://revox.vn/sitemap.xml

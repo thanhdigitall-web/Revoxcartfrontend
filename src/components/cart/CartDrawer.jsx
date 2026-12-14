@@ -168,7 +168,7 @@ export const CartDrawer = () => {
                   <div className="flex-1 min-w-0 flex flex-col">
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
-                        {item.code && (
+                        {item.code && !String(item.code).normalize('NFC').toLowerCase().includes('theo mẫu cung cấp') && (
                           <span className="inline-block text-[10px] font-mono font-black uppercase tracking-wider text-revox-red bg-revox-red-light px-1.5 py-0.5 rounded mb-1">
                             {item.code}
                           </span>

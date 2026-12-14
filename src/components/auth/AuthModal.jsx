@@ -13,6 +13,7 @@ import {
   AlertCircle
 } from 'lucide-react';
 import { apiService } from '../../services/apiService';
+import { RevoxLogo } from '../common/RevoxLogo';
 
 export const AuthModal = ({ isOpen, onClose, onLoginSuccess }) => {
   const [tab, setTab] = useState('login'); // 'login' | 'register'
@@ -87,6 +88,9 @@ export const AuthModal = ({ isOpen, onClose, onLoginSuccess }) => {
             <X className="w-4 h-4" />
           </button>
 
+          <div className="mb-3">
+            <RevoxLogo variant="white" className="h-5 w-auto" />
+          </div>
           <div className="flex items-center gap-2 text-revox-red text-xs font-bold uppercase tracking-wider mb-1">
             <ShieldCheck className="w-4 h-4" />
             <span>Cổng Quản Trị REVOX</span>

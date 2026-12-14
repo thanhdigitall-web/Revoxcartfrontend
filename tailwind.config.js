@@ -8,12 +8,12 @@ export default {
     extend: {
       colors: {
         revox: {
-          red: '#C91F2C',
-          'red-hover': '#AB1924',
+          red: '#C91929',
+          'red-hover': '#A91422',
           'red-light': '#FDF2F3',
-          dark: '#17202D',
-          'dark-surface': '#1F2A3B',
-          'dark-card': '#1C2635',
+          dark: '#18252B',
+          'dark-surface': '#1F2F37',
+          'dark-card': '#1C2A31',
           light: '#F4F5F7',
           'light-card': '#FFFFFF',
           neutral: '#A5AAB2',

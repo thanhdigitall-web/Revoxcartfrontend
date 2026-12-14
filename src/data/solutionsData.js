@@ -95,7 +95,7 @@ export const solutionsData = [
     subtitle: "Chương trình đào tạo nghề sơn & phục hồi nội thất ô tô chuyên sâu",
     tagline: "Học thực chiến trực tiếp tại xưởng với đầy đủ dòng xe và ca bệnh thực tế",
     shortDesc: "Các mục tiêu nên làm rõ trước khi tham gia chương trình học và thực hành sơn nội thất ô tô 3 tháng tại REVOX.",
-    image: "/images/training/hero.jpg",
+    image: "/images/training/hero.jpg?v=2",
     benefits: [
       "Lộ trình 3 tháng cầm tay chỉ việc: Lý thuyết vật liệu -> Thực hành panel -> Làm trên xe thật",
       "Thành thạo kỹ thuật xử lý mọi chất liệu: Da nappa, da công nghiệp, nhựa PP, POM, PA6, nỉ",

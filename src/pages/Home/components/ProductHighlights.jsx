@@ -4,38 +4,38 @@ import { Badge } from '../../../components/common/Badge';
 import { Reveal, StaggerContainer } from '../../../components/common/Reveal';
 
 const mobileStandardCards = [
-  { num: '01', title: 'Hệ sơn gốc nước', desc: 'Công thức chuẩn OEM.' },
-  { num: '02', title: 'Độ đàn hồi', desc: 'Hạn chế nứt gãy.' },
-  { num: '03', title: 'Độ thoáng', desc: 'Giữ cảm giác tự nhiên.' },
-  { num: '04', title: 'Kháng UV', desc: 'Hạn chế bạc màu.' },
+  { num: '01', title: 'Sơn da gốc nước', desc: 'Ít mùi, an toàn khoang xe.' },
+  { num: '02', title: 'Giữ mềm & vân da', desc: 'Đàn hồi, không chai cứng.' },
+  { num: '03', title: 'Bám chắc mọi nhựa', desc: 'Chuyên dụng PP, ABS, POM.' },
+  { num: '04', title: 'Bền màu & ma sát', desc: 'Hoàn thiện mịn mờ chuẩn zin.' },
 ];
 
 export const ProductHighlights = () => {
   const highlights = [
     {
       icon: Droplets,
-      title: "Hệ sơn gốc nước Water-based Polyurethane chuẩn OEM",
-      desc: "Loại bỏ hoàn toàn gốc dầu độc hại. Không mùi hắc trong cabin xe kín, chỉ số VOC đạt tiêu chuẩn khắt khe của ngành công nghiệp ô tô châu Âu."
+      title: "Hệ sơn da gốc nước an toàn, ít mùi",
+      desc: "Hạn chế mùi khó chịu trong khoang cabin kín, thân thiện với kỹ thuật viên thi công trực tiếp và an toàn cho người sử dụng xe hằng ngày."
     },
     {
       icon: Activity,
-      title: "Độ đàn hồi co giãn đạt > 350% theo nếp gập da",
-      desc: "Màng sơn dẻo dai uốn lượn tự nhiên theo đệm mút ghế khi người ngồi đè lên. Thử nghiệm chịu ma sát Martindale vượt trên 50.000 chu kỳ mà không mòn phai."
-    },
-    {
-      icon: Sparkles,
-      title: "Giữ nguyên độ thở và cảm giác sờ êm ái tự nhiên",
-      desc: "Không làm chai cứng hay bết dính bề mặt da. Công nghệ vi hạt thẩm thấu giữ trọn độ thoáng khí của các lỗ chân lông da Nappa."
-    },
-    {
-      icon: SunMedium,
-      title: "Kháng tia cực tím UV và nhiệt độ mùa hè lên đến 85°C",
-      desc: "Tích hợp chất hấp thụ tia UV ngăn chặn hiện tượng bạc màu, ố vàng và khô giòn da khi xe thường xuyên phơi nắng nhiệt đới."
+      title: "Màng sơn dẻo dai, giữ nguyên vân và độ mềm của da",
+      desc: "Đàn hồi tự nhiên theo chuyển động của đệm ghế khi ngồi, không gây chai cứng, bết dính hay nứt gãy trên các bề mặt da thật và da công nghiệp."
     },
     {
       icon: ShieldCheck,
-      title: "Công thức đặc trị dứt điểm chảy dính nhựa táp-lô",
-      desc: "Phân rã lớp cao su non lão hóa và tái tạo bề mặt hạt sần OEM nhiệt rắn, cam kết vĩnh viễn không bao giờ tái phát tình trạng bết dính nhớp tay."
+      title: "Bám dính tốt trên nhiều mã nhựa nội thất",
+      desc: "Kết hợp hệ sơn nhựa và lót tăng bám chuyên biệt cho PP, ABS, POM, PA6 — giúp phục hồi táp-lô, táp-pi cửa trầy xước và xử lý nhựa chảy dính hiệu quả."
+    },
+    {
+      icon: SunMedium,
+      title: "Bền màu, chịu ma sát tốt khi sử dụng hằng ngày",
+      desc: "Giữ bề mặt mịn mờ tự nhiên như nguyên bản, hạn chế bạc màu khi đỗ xe ngoài nắng và chịu ma sát tốt tại vô lăng, má ghế, bệ tỳ tay."
+    },
+    {
+      icon: Sparkles,
+      title: "Hệ vật tư đồng bộ, dễ triển khai tại garage",
+      desc: "Đầy đủ theo từng bước từ làm sạch, bả vá phục hồi, tăng bám, sơn màu đến lớp phủ bảo vệ — giúp thợ dễ thao tác và kiểm soát chất lượng ổn định."
     }
   ];
 
@@ -48,10 +48,10 @@ export const ProductHighlights = () => {
           <Reveal variant="fade-up">
             <div>
               <span className="inline-flex items-center px-3 py-1 rounded-full bg-revox-red/10 text-[11px] font-bold uppercase tracking-[0.12em] text-revox-red font-heading">
-                REVOX / ENGINEERING
+                ƯU ĐIỂM HỆ SƠN REVOX
               </span>
               <h2 className="mt-2.5 font-heading text-[22px] font-extrabold text-revox-dark tracking-tight leading-snug [text-wrap:normal]">
-                5 tiêu chuẩn tạo nên chất lượng
+                5 ưu điểm nổi bật của hệ sơn REVOX
               </h2>
             </div>
           </Reveal>
@@ -97,10 +97,10 @@ export const ProductHighlights = () => {
                   05
                 </span>
                 <h4 className="font-sans text-[14px] font-semibold text-white mt-2 leading-snug">
-                  Đặc trị chảy dính nhựa
+                  Vật tư đồng bộ, dễ thi công
                 </h4>
                 <p className="text-[12px] text-white/85 mt-0.5 leading-relaxed">
-                  Tái tạo bề mặt nhựa táp-lô bền bỉ, không tái phát bết dính.
+                  Đầy đủ từ làm sạch, tăng bám, sơn màu đến phủ bảo vệ cho garage và kỹ thuật viên.
                 </p>
               </div>
             </div>
@@ -129,20 +129,20 @@ export const ProductHighlights = () => {
                 <div className="absolute bottom-6 left-6 right-6 bg-white/95 backdrop-blur-md p-4 rounded-2xl border border-white/40 shadow-lg text-revox-dark">
                   <div className="flex items-center justify-between mb-2">
                     <span className="text-xs font-bold text-revox-red uppercase tracking-wider font-heading">
-                      Kiểm Nghiệm Độ Bền
+                      Hệ Sơn Nội Thất REVOX
                     </span>
                     <span className="text-[11px] font-semibold text-green-700 bg-green-100 px-2 py-0.5 rounded-full font-heading">
-                      Đạt chuẩn Đức
+                      Đồng bộ
                     </span>
                   </div>
                   <div className="grid grid-cols-2 gap-2 text-xs pt-1 border-t border-revox-neutral-border/60">
                     <div>
-                      <span className="text-revox-neutral-dark block text-[10px]">Co giãn:</span>
-                      <strong className="text-revox-dark font-black font-heading">&gt; 350% DIN ISO</strong>
+                      <span className="text-revox-neutral-dark block text-[10px]">Bề mặt ứng dụng:</span>
+                      <strong className="text-revox-dark font-black font-heading">Da · Nhựa · Nỉ</strong>
                     </div>
                     <div>
-                      <span className="text-revox-neutral-dark block text-[10px]">Độ mài mòn:</span>
-                      <strong className="text-revox-dark font-black font-heading">50.000+ Cycles</strong>
+                      <span className="text-revox-neutral-dark block text-[10px]">Độ hoàn thiện:</span>
+                      <strong className="text-revox-dark font-black font-heading">Bền màu &amp; Chuẩn zin</strong>
                     </div>
                   </div>
                 </div>
@@ -154,13 +154,13 @@ export const ProductHighlights = () => {
           <div className="lg:col-span-7 space-y-6">
             <Reveal variant="fade-left" delay={100}>
               <Badge variant="primary" className="mb-3">
-                TIÊU CHUẨN KỸ THUẬT VƯỢT TRỘI
+                ƯU ĐIỂM HỆ SƠN REVOX
               </Badge>
               <h2 className="font-heading text-3xl sm:text-4xl font-extrabold text-revox-dark tracking-tight leading-tight">
-                Ưu Thế Công Nghệ Định Hình Chuẩn Mực Mới Cho Nội Thất Ô Tô
+                Giải Pháp Sơn Nội Thất Tối Ưu Cho Từng Bề Mặt Vật Liệu
               </h2>
               <p className="mt-3 text-base sm:text-lg text-revox-neutral-dark leading-relaxed font-normal">
-                Mỗi công thức sản phẩm REVOX là kết quả của nhiều năm nghiên cứu chuyên sâu về tương tác giữa vật liệu polymer và cốt da tự nhiên trên các dòng xe cao cấp.
+                Hệ sản phẩm REVOX được phát triển chuyên biệt cho từng bề mặt da, nhựa và nỉ nội thất ô tô — đáp ứng yêu cầu thi công thực tế tại garage và detailing studio.
               </p>
             </Reveal>
 

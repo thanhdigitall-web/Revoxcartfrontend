@@ -17,6 +17,7 @@ import {
   PhoneCall
 } from 'lucide-react';
 import { Breadcrumb } from '../../components/common/Breadcrumb';
+import { RevoxLogo } from '../../components/common/RevoxLogo';
 import { Reveal, StaggerContainer } from '../../components/common/Reveal';
 import { DarkParticleNetwork } from '../../components/common/DarkParticleNetwork';
 import { ProcessTimeline } from '../Home/components/ProcessTimeline';
@@ -77,7 +78,7 @@ export const AboutPage = () => {
     {
       title: 'Đào tạo',
       desc: 'Đào tạo kỹ thuật phục hồi nội thất ô tô.',
-      image: '/images/training/hero.jpg',
+      image: '/images/training/hero.jpg?v=2',
       link: '/giai-phap#dao-tao'
     },
     {
@@ -235,10 +236,9 @@ export const AboutPage = () => {
                 <div className="absolute inset-3 rounded-xl border border-white/10 pointer-events-none" />
 
                 <div className="absolute inset-0 flex flex-col items-center justify-center px-5 text-center">
-                  <img
-                    src="/images/logo/revox/revox-main-logo-white.png"
-                    alt="REVOX Logo"
-                    className="h-9 w-auto object-contain drop-shadow-[0_10px_24px_rgba(0,0,0,0.75)] select-none"
+                  <RevoxLogo
+                    variant="white"
+                    className="h-9 w-auto drop-shadow-[0_10px_24px_rgba(0,0,0,0.75)]"
                   />
                   <div className="w-10 h-[2px] bg-revox-red my-3 rounded-full shadow-[0_0_12px_rgba(201,31,44,0.8)]" />
                   <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-white/90">
@@ -328,10 +328,9 @@ export const AboutPage = () => {
                 <div className="absolute inset-4 sm:inset-5 rounded-2xl border border-white/10 pointer-events-none" />
 
                 <div className="absolute inset-0 flex flex-col items-center justify-center px-8 text-center">
-                  <img
-                    src="/images/logo/revox/revox-main-logo-white.png"
-                    alt="REVOX Logo"
-                    className="h-11 sm:h-14 md:h-16 w-auto object-contain drop-shadow-[0_10px_28px_rgba(0,0,0,0.75)] select-none"
+                  <RevoxLogo
+                    variant="white"
+                    className="h-11 sm:h-14 md:h-16 w-auto drop-shadow-[0_10px_28px_rgba(0,0,0,0.75)]"
                   />
                   <div className="w-12 h-[2px] bg-revox-red my-4 rounded-full shadow-[0_0_12px_rgba(201,31,44,0.8)]" />
                   <p className="text-[11px] sm:text-xs font-bold uppercase tracking-[0.26em] text-white/90">
@@ -497,7 +496,7 @@ export const AboutPage = () => {
                 {
                   title: 'Đào tạo',
                   desc: 'Kỹ thuật phục hồi',
-                  image: '/images/training/hero.jpg',
+                  image: '/images/training/hero.jpg?v=2',
                   link: '/giai-phap#dao-tao'
                 },
                 {

@@ -22,6 +22,51 @@ import {
 import { companyInfo } from '../../data/companyInfo';
 import { useCart } from '../../context/CartContext';
 
+const NON_COLOR_KEYWORDS = [
+  'vệ sinh',
+  'tẩy',
+  'làm sạch',
+  'dung môi',
+  'pha sơn',
+  'súng',
+  'cốc',
+  'bàn chải',
+  'nhám',
+  'băng keo',
+  'khăn',
+  'dụng cụ',
+  'lót',
+  'tăng bám',
+  'primer',
+  'phủ bóng',
+  'phủ mờ',
+  'phủ bảo vệ',
+  'topcoat',
+  'top coat',
+  'clear coat',
+  'đóng rắn',
+  'xúc tác',
+  'hardener',
+  'keo',
+  'bả ',
+  'bả vá',
+  'filler',
+  'dưỡng',
+  'tạo vân',
+  'chất phụ trợ',
+];
+
+const isColorPaintProduct = (product) => {
+  if (!product || product.category === 'tools') return false;
+  const name = String(product.name || '').normalize('NFC').toLowerCase().trim();
+  const code = String(product.code || '').normalize('NFC').toLowerCase().trim();
+  if (!name) return false;
+  if (NON_COLOR_KEYWORDS.some((kw) => name.includes(kw))) return false;
+  if (/\bsơn\b/.test(name) || name.startsWith('sơn ')) return true;
+  if (code === 'vpl' || code === 'dl-1' || code === 'dl1') return true;
+  return false;
+};
+
 const formatVnd = (amount) =>
   new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(amount);
 
@@ -47,15 +92,22 @@ export const ProductDetailPage = () => {
   const [quantity, setQuantity] = useState(1);
   const [justAdded, setJustAdded] = useState(false);
 
+  const showColorSelector = isColorPaintProduct(product);
+
   useEffect(() => {
     setSelectedImageIdx(0);
+    setSelectedColor(null);
     setQuantity(1);
     setJustAdded(false);
   }, [id, product?.id]);
 
   const handleAddToCart = (e) => {
     if (!product) return;
-    addItem(product, { quantity, selectedColor, sourceEl: e?.currentTarget });
+    addItem(product, {
+      quantity,
+      selectedColor: showColorSelector ? selectedColor : null,
+      sourceEl: e?.currentTarget
+    });
     setJustAdded(true);
     setTimeout(() => setJustAdded(false), 1400);
   };
@@ -148,7 +200,7 @@ export const ProductDetailPage = () => {
                   {(product.name || '').normalize('NFC')}
                 </h1>
 
-                {product.code && (
+                {product.code && !String(product.code).normalize('NFC').toLowerCase().includes('theo mẫu cung cấp') && (
                   <p className="text-[12.5px] sm:text-sm font-mono font-bold text-revox-red mt-1">
                     Mã sản phẩm: {product.code}
                   </p>
@@ -180,7 +232,7 @@ export const ProductDetailPage = () => {
                       e.target.src = fallbackImage;
                     }}
                   />
-                  {product.code && (
+                  {product.code && !String(product.code).normalize('NFC').toLowerCase().includes('theo mẫu cung cấp') && (
                     <div className="absolute top-3 left-3 sm:top-4 sm:left-4">
                       <span className="bg-revox-red text-white text-[11px] sm:text-xs font-black px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg sm:rounded-xl uppercase tracking-wider shadow-sm font-mono">
                         {product.code}
@@ -246,8 +298,8 @@ export const ProductDetailPage = () => {
                   </div>
                 )}
 
-                {/* Color Swatch Selector — Mobile / Tablet only (unchanged) */}
-                {(product.category === 'leather' || product.category === 'plastic') && (
+                {/* Color Swatch Selector — Mobile / Tablet only (paint products only) */}
+                {showColorSelector && (
                   <div className="pt-3 sm:pt-4 lg:hidden">
                     <ColorSwatchSelector
                       onSelectColor={(color) => setSelectedColor(color)}
@@ -271,7 +323,7 @@ export const ProductDetailPage = () => {
                     {(product.name || '').normalize('NFC')}
                   </h1>
 
-                  {product.code && (
+                  {product.code && !String(product.code).normalize('NFC').toLowerCase().includes('theo mẫu cung cấp') && (
                     <p className="text-[12.5px] sm:text-sm font-mono font-bold text-revox-red mt-1">
                       Mã sản phẩm: {product.code}
                     </p>
@@ -384,8 +436,8 @@ export const ProductDetailPage = () => {
 
             </div>
 
-            {/* Color Swatch Selector — Desktop full-width single horizontal row (11 colors) */}
-            {(product.category === 'leather' || product.category === 'plastic') && (
+            {/* Color Swatch Selector — Desktop full-width single horizontal row (paint products only) */}
+            {showColorSelector && (
               <div className="hidden lg:block lg:col-span-12">
                 <Reveal variant="fade-up" duration={600}>
                   <ColorSwatchSelector
