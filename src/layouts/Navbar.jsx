@@ -238,8 +238,8 @@ export const Navbar = ({ onOpenConsultation, onOpenMobileMenu }) => {
 
           {/* Right Actions: User + Consultation Button */}
           <div className="flex items-center gap-2 sm:gap-3">
-            {/* User Profile / Admin Access Button */}
-            <div className="relative">
+            {/* User Profile / Admin Access Button (Desktop only — moved into MobileDrawer on mobile) */}
+            <div className="relative hidden lg:block">
               {currentUser ? (
                 <button
                   type="button"

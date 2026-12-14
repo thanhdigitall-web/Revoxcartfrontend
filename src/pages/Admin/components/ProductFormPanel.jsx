@@ -4,6 +4,7 @@ import {
   Upload,
   Image as ImageIcon,
   Star,
+  Palette,
   AlertCircle,
   Loader2,
   PackagePlus,
@@ -27,6 +28,72 @@ const extractProductImages = (product) => {
 const formatVnd = (amount) =>
   new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(amount);
 
+const formatSpecsToText = (specs = {}) => {
+  if (!specs || typeof specs !== 'object') return '';
+  if (String(specs.summary || '').trim()) {
+    return String(specs.summary).trim();
+  }
+  const lines = [];
+  if (String(specs.capacity || '').trim()) lines.push(`Quy cách: ${String(specs.capacity).trim()}`);
+  if (String(specs.base || '').trim()) lines.push(`Ngoại quan: ${String(specs.base).trim()}`);
+  if (String(specs.coverage || '').trim()) lines.push(`Mùi: ${String(specs.coverage).trim()}`);
+  if (String(specs.cureTime || '').trim()) lines.push(`Bảo hành: ${String(specs.cureTime).trim()}`);
+  if (String(specs.storage || '').trim()) lines.push(`Điều kiện bảo quản: ${String(specs.storage).trim()}`);
+  return lines.join('\n');
+};
+
+const parseSpecsFromText = (text = '', notesText = '') => {
+  const summary = String(text || '').trim();
+  const notes = String(notesText || '').trim();
+  const result = {
+    summary,
+    notes,
+    capacity: '',
+    base: '',
+    coverage: '',
+    cureTime: '',
+    storage: ''
+  };
+
+  summary
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .forEach((line) => {
+      const colonIdx = line.indexOf(':');
+      if (colonIdx <= 0) return;
+      const key = line.slice(0, colonIdx).trim().toLowerCase();
+      const val = line.slice(colonIdx + 1).trim();
+      if (!val) return;
+      if (key.includes('quy cách')) result.capacity = val;
+      else if (key.includes('ngoại quan')) result.base = val;
+      else if (key === 'mùi' || key.includes('mùi')) result.coverage = val;
+      else if (key.includes('bảo hành')) result.cureTime = val;
+      else if (key.includes('bảo quản')) result.storage = val;
+    });
+
+  return result;
+};
+
+const inferHasColorPalette = (product) => {
+  if (!product) return false;
+  if (typeof product.hasColorPalette === 'boolean') return product.hasColorPalette;
+  if (typeof product.specifications?.hasColorPalette === 'boolean') {
+    return product.specifications.hasColorPalette;
+  }
+  if (product.category === 'tools') return false;
+  const name = String(product.name || '').normalize('NFC').toLowerCase().trim();
+  const code = String(product.code || '').normalize('NFC').toLowerCase().trim();
+  const nonColor = [
+    'vệ sinh', 'tẩy', 'làm sạch', 'dung môi', 'pha sơn', 'súng', 'cốc',
+    'bàn chải', 'nhám', 'băng keo', 'khăn', 'dụng cụ', 'lót', 'tăng bám',
+    'primer', 'phủ bóng', 'phủ mờ', 'phủ bảo vệ', 'topcoat', 'đóng rắn',
+    'xúc tác', 'keo', 'bả ', 'bả vá', 'dưỡng', 'tạo vân'
+  ];
+  if (nonColor.some((kw) => name.includes(kw))) return false;
+  return /\bsơn\b/.test(name) || name.startsWith('sơn ') || code === 'vpl' || code === 'dl-1' || code === 'dl1';
+};
+
 const buildInitialForm = (product) => {
   if (!product) {
     return {
@@ -39,11 +106,10 @@ const buildInitialForm = (product) => {
       description: '',
       featuresText: '',
       application: '',
-      capacity: '',
-      base: '',
-      coverage: '',
-      cureTime: '',
-      isFeatured: false
+      specsText: '',
+      notesText: '',
+      isFeatured: false,
+      hasColorPalette: false
     };
   }
 
@@ -57,11 +123,10 @@ const buildInitialForm = (product) => {
     description: product.description || product.summary || '',
     featuresText: Array.isArray(product.features) ? product.features.join('\n') : '',
     application: product.application || '',
-    capacity: product.specifications?.capacity || '',
-    base: product.specifications?.base || '',
-    coverage: product.specifications?.coverage || '',
-    cureTime: product.specifications?.cureTime || '',
-    isFeatured: Boolean(product.isFeatured)
+    specsText: formatSpecsToText(product.specifications),
+    notesText: product.specifications?.notes || product.notes || '',
+    isFeatured: Boolean(product.isFeatured),
+    hasColorPalette: inferHasColorPalette(product)
   };
 };
 
@@ -261,11 +326,11 @@ export const ProductFormPanel = ({ initialProduct, onSave, onCancelEdit, onClose
         description: fullDescription,
         features,
         application: form.application.trim(),
+        notes: form.notesText.trim(),
+        hasColorPalette: Boolean(form.hasColorPalette),
         specifications: {
-          capacity: form.capacity.trim(),
-          base: form.base.trim(),
-          coverage: form.coverage.trim(),
-          cureTime: form.cureTime.trim()
+          ...parseSpecsFromText(form.specsText, form.notesText),
+          hasColorPalette: Boolean(form.hasColorPalette)
         },
         isFeatured: form.isFeatured
       };
@@ -526,7 +591,7 @@ export const ProductFormPanel = ({ initialProduct, onSave, onCancelEdit, onClose
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">
                   Danh mục sản phẩm <span className="text-revox-red">*</span>
@@ -560,19 +625,6 @@ export const ProductFormPanel = ({ initialProduct, onSave, onCancelEdit, onClose
                   onChange={(e) => handleChange('price', e.target.value.replace(/[^\d]/g, ''))}
                   placeholder="VD: 350000 (bỏ trống = Liên hệ)"
                   className="w-full px-3.5 py-2.5 text-xs font-mono font-bold rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-revox-red focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Bề mặt ứng dụng
-                </label>
-                <input
-                  type="text"
-                  value={form.surfaceType}
-                  onChange={(e) => handleChange('surfaceType', e.target.value)}
-                  placeholder="VD: Da thật, da công nghiệp, nhựa PP/ABS/POM..."
-                  className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-revox-red focus:outline-none"
                 />
               </div>
             </div>
@@ -612,28 +664,15 @@ export const ProductFormPanel = ({ initialProduct, onSave, onCancelEdit, onClose
             <label className="inline-flex items-center gap-2.5 pt-1 cursor-pointer select-none">
               <input
                 type="checkbox"
-                checked={form.isFeatured}
-                onChange={(e) => handleChange('isFeatured', e.target.checked)}
+                checked={form.hasColorPalette}
+                onChange={(e) => handleChange('hasColorPalette', e.target.checked)}
                 className="w-4 h-4 accent-revox-red rounded cursor-pointer"
               />
               <span className="text-xs font-bold text-slate-700 inline-flex items-center gap-1.5">
-                <Star className={`w-3.5 h-3.5 ${form.isFeatured ? 'text-amber-500 fill-amber-400' : 'text-slate-400'}`} />
-                Đánh dấu là sản phẩm nổi bật
+                <Palette className={`w-3.5 h-3.5 ${form.hasColorPalette ? 'text-revox-red' : 'text-slate-400'}`} />
+                Hiển thị bảng màu cho sản phẩm này
               </span>
             </label>
-
-            <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">
-                Đặc tính nổi bật (mỗi dòng 1 ý)
-              </label>
-              <AutoGrowTextarea
-                minRows={4}
-                value={form.featuresText}
-                onChange={(e) => handleChange('featuresText', e.target.value)}
-                placeholder={'Độ bám dính cao chuẩn OEM\nGiữ nguyên cấu trúc vân bề mặt\nChống trầy xước và tia UV'}
-                className="w-full px-3.5 py-2.5 text-xs leading-relaxed rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-revox-red focus:outline-none"
-              />
-            </div>
           </div>
         </div>
 
@@ -659,7 +698,7 @@ export const ProductFormPanel = ({ initialProduct, onSave, onCancelEdit, onClose
 
           <div>
             <label className="block text-xs font-bold text-slate-700 mb-1">
-              Hướng dẫn quy trình thi công (mỗi dòng 1 bước)
+              Cách sử dụng
             </label>
             <AutoGrowTextarea
               minRows={4}
@@ -671,63 +710,32 @@ export const ProductFormPanel = ({ initialProduct, onSave, onCancelEdit, onClose
           </div>
         </div>
 
-        {/* Row 4: Technical Specifications */}
-        <div className="pt-3 border-t border-slate-100">
-          <h3 className="text-xs font-black uppercase tracking-wider text-slate-500 mb-3">
-            Thông số kỹ thuật
-          </h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            <div>
-              <label className="block text-[11px] font-bold text-slate-600 mb-1">
-                Quy cách
-              </label>
-              <input
-                type="text"
-                value={form.capacity}
-                onChange={(e) => handleChange('capacity', e.target.value)}
-                placeholder="VD: 1 kg / 4 kg"
-                className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-revox-red focus:outline-none"
-              />
-            </div>
+        {/* Row 3: Technical Specifications (combined) & Notes */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-3 border-t border-slate-100">
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">
+              Thông số kỹ thuật (mỗi dòng 1 thông số)
+            </label>
+            <AutoGrowTextarea
+              minRows={5}
+              value={form.specsText}
+              onChange={(e) => handleChange('specsText', e.target.value)}
+              placeholder={'Quy cách: 1 kg / 4 kg\nNgoại quan: 9 màu cơ bản\nMùi: Mùi dung môi nhẹ\nBảo hành: 1 năm\nĐiều kiện bảo quản: Nơi khô ráo, thoáng mát, đậy kín nắp sau khi dùng'}
+              className="w-full px-3.5 py-2.5 text-xs leading-relaxed rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-revox-red focus:outline-none"
+            />
+          </div>
 
-            <div>
-              <label className="block text-[11px] font-bold text-slate-600 mb-1">
-                Ngoại quan
-              </label>
-              <input
-                type="text"
-                value={form.base}
-                onChange={(e) => handleChange('base', e.target.value)}
-                placeholder="VD: 9 màu cơ bản"
-                className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-revox-red focus:outline-none"
-              />
-            </div>
-
-            <div>
-              <label className="block text-[11px] font-bold text-slate-600 mb-1">
-                Mùi
-              </label>
-              <input
-                type="text"
-                value={form.coverage}
-                onChange={(e) => handleChange('coverage', e.target.value)}
-                placeholder="VD: Mùi dung môi nhẹ"
-                className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-revox-red focus:outline-none"
-              />
-            </div>
-
-            <div>
-              <label className="block text-[11px] font-bold text-slate-600 mb-1">
-                Bảo hành
-              </label>
-              <input
-                type="text"
-                value={form.cureTime}
-                onChange={(e) => handleChange('cureTime', e.target.value)}
-                placeholder="VD: 1 năm"
-                className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-revox-red focus:outline-none"
-              />
-            </div>
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">
+              Lưu ý
+            </label>
+            <AutoGrowTextarea
+              minRows={5}
+              value={form.notesText}
+              onChange={(e) => handleChange('notesText', e.target.value)}
+              placeholder={'Lắc đều trước khi sử dụng\nThi công ở nơi thông thoáng, tránh lửa và nguồn nhiệt cao\nĐeo khẩu trang và găng tay bảo hộ khi phun sơn'}
+              className="w-full px-3.5 py-2.5 text-xs leading-relaxed rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-revox-red focus:outline-none"
+            />
           </div>
         </div>
 

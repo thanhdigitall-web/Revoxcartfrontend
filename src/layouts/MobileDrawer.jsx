@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { NavLink, Link, useLocation } from 'react-router-dom';
-import { X, ChevronRight, ChevronDown, LogOut, ShoppingCart } from 'lucide-react';
+import { X, ChevronRight, ChevronDown, LogOut, ShoppingCart, ShieldCheck } from 'lucide-react';
 import { RevoxLogo } from '../components/common/RevoxLogo';
 import { apiService, PRODUCT_CATEGORY_OPTIONS } from '../services/apiService';
 import { useCart } from '../context/CartContext';
@@ -186,8 +186,8 @@ export const MobileDrawer = ({ isOpen, onClose }) => {
             );
           })}
 
-          {/* Shopping Cart Quick Link */}
-          <div className="pt-3 mt-3 border-t border-revox-neutral-border/70">
+          {/* Shopping Cart & Admin Account Quick Links */}
+          <div className="pt-3 mt-3 border-t border-revox-neutral-border/70 space-y-2">
             <Link
               to="/gio-hang"
               onClick={onClose}
@@ -201,6 +201,21 @@ export const MobileDrawer = ({ isOpen, onClose }) => {
                 {totalItems > 99 ? '99+' : totalItems}
               </span>
             </Link>
+
+            {currentUser && (!currentUser.role || String(currentUser.role).toLowerCase() === 'admin') && (
+              <Link
+                to="/admin"
+                onClick={onClose}
+                className="w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-bold text-revox-dark bg-revox-light hover:bg-revox-red-light hover:text-revox-red transition-colors"
+              >
+                <span className="flex items-center gap-2.5 min-w-0">
+                  <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse shrink-0" />
+                  <ShieldCheck className="w-4 h-4 text-revox-red shrink-0" />
+                  <span className="truncate">Trang Quản Trị (Admin)</span>
+                </span>
+                <ChevronRight className="w-4 h-4 text-revox-neutral shrink-0" />
+              </Link>
+            )}
           </div>
         </div>
 

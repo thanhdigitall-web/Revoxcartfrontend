@@ -57,7 +57,12 @@ const NON_COLOR_KEYWORDS = [
 ];
 
 const isColorPaintProduct = (product) => {
-  if (!product || product.category === 'tools') return false;
+  if (!product) return false;
+  if (typeof product.hasColorPalette === 'boolean') return product.hasColorPalette;
+  if (typeof product.specifications?.hasColorPalette === 'boolean') {
+    return product.specifications.hasColorPalette;
+  }
+  if (product.category === 'tools') return false;
   const name = String(product.name || '').normalize('NFC').toLowerCase().trim();
   const code = String(product.code || '').normalize('NFC').toLowerCase().trim();
   if (!name) return false;
@@ -66,6 +71,13 @@ const isColorPaintProduct = (product) => {
   if (code === 'vpl' || code === 'dl-1' || code === 'dl1') return true;
   return false;
 };
+
+const STATIC_PRODUCT_FEATURES = [
+  'Công thức chuyên dụng chuẩn OEM cho nội thất ô tô',
+  'Độ bám dính cao, giữ trọn vẹn vân da và bề mặt nguyên bản',
+  'Độ bền màu cao, chịu ma sát và chống tia UV vượt trội',
+  'Tương thích đồng bộ trong hệ quy trình kỹ thuật REVOX',
+];
 
 const formatVnd = (amount) =>
   new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(amount);
@@ -147,12 +159,38 @@ export const ProductDetailPage = () => {
   const marqueeDuration = Math.max(24, otherProducts.length * 4.5);
 
   const rawSpecs = product.specifications || product.specs || {};
-  const specEntries = [
-    { key: 'capacity', label: 'Quy cách', value: rawSpecs.capacity },
-    { key: 'base', label: 'Ngoại quan', value: rawSpecs.base },
-    { key: 'coverage', label: 'Mùi', value: rawSpecs.coverage },
-    { key: 'cureTime', label: 'Bảo hành', value: rawSpecs.cureTime }
-  ].filter((row) => String(row.value || '').trim().length > 0);
+  const specEntries = (() => {
+    const summaryText = String(rawSpecs.summary || '').trim();
+    if (summaryText) {
+      return summaryText
+        .split('\n')
+        .map((line) => line.trim())
+        .filter(Boolean)
+        .map((line, idx) => {
+          const colonIdx = line.indexOf(':');
+          if (colonIdx > 0) {
+            return {
+              key: `line-${idx}`,
+              label: line.slice(0, colonIdx).trim(),
+              value: line.slice(colonIdx + 1).trim(),
+            };
+          }
+          return { key: `line-${idx}`, label: '', value: line };
+        });
+    }
+    return [
+      { key: 'capacity', label: 'Quy cách', value: rawSpecs.capacity },
+      { key: 'base', label: 'Ngoại quan', value: rawSpecs.base },
+      { key: 'coverage', label: 'Mùi', value: rawSpecs.coverage },
+      { key: 'cureTime', label: 'Bảo hành', value: rawSpecs.cureTime },
+      { key: 'storage', label: 'Điều kiện bảo quản', value: rawSpecs.storage }
+    ].filter((row) => String(row.value || '').trim().length > 0);
+  })();
+
+  const productNotes = String(rawSpecs.notes || product.notes || '')
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean);
 
   const guide = Array.isArray(product.applicationGuide) && product.applicationGuide.length > 0
     ? product.applicationGuide.map((s) => String(s).trim()).filter(Boolean)
@@ -161,9 +199,7 @@ export const ProductDetailPage = () => {
         .map((s) => s.trim())
         .filter(Boolean);
 
-  const features = Array.isArray(product.features)
-    ? product.features.map((f) => String(f).trim()).filter(Boolean)
-    : [];
+  const features = STATIC_PRODUCT_FEATURES;
 
   const fullDescription = (product.description || product.summary || '').trim();
 
@@ -482,12 +518,20 @@ export const ProductDetailPage = () => {
                   <dl className="divide-y divide-revox-neutral-border/50 text-[13.5px] sm:text-[14.5px]">
                     {specEntries.map((row) => (
                       <div key={row.key} className="py-2 first:pt-0 flex items-baseline gap-3">
-                        <dt className="font-semibold text-revox-dark shrink-0 min-w-[96px] sm:min-w-[115px]">
-                          {row.label}:
-                        </dt>
-                        <dd className="text-revox-dark/80 leading-relaxed">
-                          {row.value}
-                        </dd>
+                        {row.label ? (
+                          <>
+                            <dt className="font-semibold text-revox-dark shrink-0 min-w-[96px] sm:min-w-[115px]">
+                              {row.label}:
+                            </dt>
+                            <dd className="text-revox-dark/80 leading-relaxed">
+                              {row.value}
+                            </dd>
+                          </>
+                        ) : (
+                          <dd className="text-revox-dark/80 leading-relaxed">
+                            {row.value}
+                          </dd>
+                        )}
                       </div>
                     ))}
                   </dl>
@@ -501,7 +545,7 @@ export const ProductDetailPage = () => {
               {/* 3. Hướng dẫn quy trình thi công */}
               <div className="md:col-span-2 pt-2 sm:pt-4 border-t border-revox-neutral-border/50">
                 <h3 className="text-[16px] sm:text-[18px] font-bold text-revox-red mb-3 sm:mb-4">
-                  Hướng dẫn quy trình thi công
+                  Cách sử dụng
                 </h3>
                 {guide.length > 0 ? (
                   <ol className="space-y-2.5 sm:space-y-3 max-w-4xl">
@@ -516,10 +560,27 @@ export const ProductDetailPage = () => {
                   </ol>
                 ) : (
                   <p className="text-[13.5px] sm:text-sm text-revox-neutral-dark">
-                    Chưa có hướng dẫn quy trình thi công cho sản phẩm này.
+                    Chưa có hướng dẫn cách sử dụng cho sản phẩm này.
                   </p>
                 )}
               </div>
+
+              {/* 4. Lưu ý (hiển thị khi sản phẩm có ghi chú lưu ý) */}
+              {productNotes.length > 0 && (
+                <div className="md:col-span-2 pt-2 sm:pt-4 border-t border-revox-neutral-border/50">
+                  <h3 className="text-[16px] sm:text-[18px] font-bold text-revox-red mb-3">
+                    Lưu ý
+                  </h3>
+                  <ul className="space-y-2 max-w-4xl">
+                    {productNotes.map((note, idx) => (
+                      <li key={idx} className="flex items-start gap-2.5 text-[13.5px] sm:text-[14.5px] text-revox-dark/85 leading-[1.7]">
+                        <span className="w-1.5 h-1.5 rounded-full bg-revox-red shrink-0 mt-2.5" />
+                        <span>{note}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
 
             </div>
           </Reveal>

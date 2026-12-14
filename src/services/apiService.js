@@ -346,11 +346,28 @@ const normalizeProductPayload = (payload, existing = null, existingList = []) =>
     description: (payload.description ?? existing?.description ?? payload.summary ?? '').trim(),
     features,
     application: (payload.application ?? existing?.application ?? '').trim(),
+    notes: (payload.notes ?? specs.notes ?? existing?.notes ?? existing?.specifications?.notes ?? '').trim(),
+    hasColorPalette:
+      typeof payload.hasColorPalette === 'boolean'
+        ? payload.hasColorPalette
+        : typeof specs.hasColorPalette === 'boolean'
+        ? specs.hasColorPalette
+        : typeof existing?.hasColorPalette === 'boolean'
+        ? existing.hasColorPalette
+        : existing?.specifications?.hasColorPalette,
     specifications: {
+      summary: (specs.summary ?? '').trim(),
+      notes: (specs.notes ?? payload.notes ?? '').trim(),
       capacity: (specs.capacity ?? '').trim(),
       base: (specs.base ?? '').trim(),
       coverage: (specs.coverage ?? '').trim(),
-      cureTime: (specs.cureTime ?? '').trim()
+      cureTime: (specs.cureTime ?? '').trim(),
+      storage: (specs.storage ?? '').trim(),
+      ...(typeof payload.hasColorPalette === 'boolean'
+        ? { hasColorPalette: payload.hasColorPalette }
+        : typeof specs.hasColorPalette === 'boolean'
+        ? { hasColorPalette: specs.hasColorPalette }
+        : {})
     },
     images,
     imageUrl: images[0] || '',
