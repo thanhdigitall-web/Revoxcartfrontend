@@ -517,13 +517,20 @@ export const ProductDetailPage = () => {
                 {specEntries.length > 0 ? (
                   <dl className="divide-y divide-revox-neutral-border/50 text-[13.5px] sm:text-[14.5px]">
                     {specEntries.map((row) => (
-                      <div key={row.key} className="py-2 first:pt-0 flex items-baseline gap-3">
+                      <div
+                        key={row.key}
+                        className={
+                          row.label
+                            ? 'py-2 first:pt-0 grid grid-cols-[138px_1fr] sm:grid-cols-[160px_1fr] items-baseline gap-x-3'
+                            : 'py-2 first:pt-0'
+                        }
+                      >
                         {row.label ? (
                           <>
-                            <dt className="font-semibold text-revox-dark shrink-0 min-w-[96px] sm:min-w-[115px]">
+                            <dt className="font-semibold text-revox-dark">
                               {row.label}:
                             </dt>
-                            <dd className="text-revox-dark/80 leading-relaxed">
+                            <dd className="text-revox-dark/80 leading-relaxed min-w-0">
                               {row.value}
                             </dd>
                           </>
@@ -542,22 +549,21 @@ export const ProductDetailPage = () => {
                 )}
               </div>
 
-              {/* 3. Hướng dẫn quy trình thi công */}
-              <div className="md:col-span-2 pt-2 sm:pt-4 border-t border-revox-neutral-border/50">
-                <h3 className="text-[16px] sm:text-[18px] font-bold text-revox-red mb-3 sm:mb-4">
+              {/* 3. Cách sử dụng & 4. Lưu ý (bố cục 2 cột đối xứng giống hàng trên) */}
+              <div
+                className={`${
+                  productNotes.length > 0 ? '' : 'md:col-span-2'
+                } pt-4 sm:pt-6 border-t border-revox-neutral-border/50`}
+              >
+                <h3 className="text-[16px] sm:text-[18px] font-bold text-revox-red mb-2.5 sm:mb-3">
                   Cách sử dụng
                 </h3>
                 {guide.length > 0 ? (
-                  <ol className="space-y-2.5 sm:space-y-3 max-w-4xl">
+                  <div className="space-y-2 text-[13.5px] sm:text-[14.5px] text-revox-dark/80 leading-[1.75]">
                     {guide.map((step, idx) => (
-                      <li key={idx} className="flex items-start gap-2.5 text-[13.5px] sm:text-[14.5px] text-revox-dark/85 leading-[1.7]">
-                        <span className="font-bold text-revox-red shrink-0 min-w-[20px]">
-                          {idx + 1}.
-                        </span>
-                        <span>{step}</span>
-                      </li>
+                      <p key={idx}>{step}</p>
                     ))}
-                  </ol>
+                  </div>
                 ) : (
                   <p className="text-[13.5px] sm:text-sm text-revox-neutral-dark">
                     Chưa có hướng dẫn cách sử dụng cho sản phẩm này.
@@ -565,15 +571,14 @@ export const ProductDetailPage = () => {
                 )}
               </div>
 
-              {/* 4. Lưu ý (hiển thị khi sản phẩm có ghi chú lưu ý) */}
               {productNotes.length > 0 && (
-                <div className="md:col-span-2 pt-2 sm:pt-4 border-t border-revox-neutral-border/50">
-                  <h3 className="text-[16px] sm:text-[18px] font-bold text-revox-red mb-3">
+                <div className="pt-4 sm:pt-6 border-t border-revox-neutral-border/50">
+                  <h3 className="text-[16px] sm:text-[18px] font-bold text-revox-red mb-2.5 sm:mb-3">
                     Lưu ý
                   </h3>
-                  <ul className="space-y-2 max-w-4xl">
+                  <ul className="space-y-2">
                     {productNotes.map((note, idx) => (
-                      <li key={idx} className="flex items-start gap-2.5 text-[13.5px] sm:text-[14.5px] text-revox-dark/85 leading-[1.7]">
+                      <li key={idx} className="flex items-start gap-2.5 text-[13.5px] sm:text-[14.5px] text-revox-dark/80 leading-[1.75]">
                         <span className="w-1.5 h-1.5 rounded-full bg-revox-red shrink-0 mt-2.5" />
                         <span>{note}</span>
                       </li>
