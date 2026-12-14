@@ -655,16 +655,7 @@ export const apiService = {
       }
       return data;
     } catch (err) {
-      console.warn('[REVOX API] Backend offline, check demo login');
-      if (email === 'admin@revox.vn' && password === 'revox123') {
-        const dummyUser = { email, fullName: 'Admin REVOX (Demo)', role: 'admin' };
-        localStorage.setItem('revox_admin_token', 'demo-token-' + Date.now());
-        localStorage.setItem('revox_admin_user', JSON.stringify(dummyUser));
-        if (typeof window !== 'undefined') {
-          window.dispatchEvent(new Event('revox:auth-changed'));
-        }
-        return { success: true, message: 'Đăng nhập thành công (Demo Mode)', user: dummyUser };
-      }
+      console.warn('[REVOX API] Backend offline, login unavailable');
       return { success: false, error: 'Không thể kết nối đến máy chủ backend.' };
     }
   },
