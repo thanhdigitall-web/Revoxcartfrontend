@@ -254,18 +254,79 @@ const normalizeImagesList = (item) => {
   return single ? [single] : [];
 };
 
+const META_COLOR_PREFIX = '__REVOX_COLOR__:';
+const META_SPECS_PREFIX = '__REVOX_SPECS__:';
+const META_NOTES_PREFIX = '__REVOX_NOTES__:';
+
+const isMetaFeature = (line) =>
+  typeof line === 'string' &&
+  (line.startsWith(META_COLOR_PREFIX) ||
+    line.startsWith(META_SPECS_PREFIX) ||
+    line.startsWith(META_NOTES_PREFIX));
+
+const unpackProductMeta = (item) => {
+  const rawFeatures = Array.isArray(item?.features) ? item.features : [];
+  let metaColor;
+  let metaSpecs = '';
+  let metaNotes = '';
+  const cleanFeatures = [];
+
+  for (const entry of rawFeatures) {
+    const str = String(entry ?? '');
+    if (str.startsWith(META_COLOR_PREFIX)) {
+      const val = str.slice(META_COLOR_PREFIX.length).trim();
+      metaColor = val === '1' || val === 'true';
+    } else if (str.startsWith(META_SPECS_PREFIX)) {
+      metaSpecs = str.slice(META_SPECS_PREFIX.length);
+    } else if (str.startsWith(META_NOTES_PREFIX)) {
+      metaNotes = str.slice(META_NOTES_PREFIX.length);
+    } else if (str.trim()) {
+      cleanFeatures.push(str.trim());
+    }
+  }
+
+  const baseSpecs = item?.specifications && typeof item.specifications === 'object' ? item.specifications : {};
+  const resolvedColor =
+    typeof metaColor === 'boolean'
+      ? metaColor
+      : typeof item?.hasColorPalette === 'boolean'
+      ? item.hasColorPalette
+      : typeof baseSpecs.hasColorPalette === 'boolean'
+      ? baseSpecs.hasColorPalette
+      : undefined;
+  const resolvedSummary = metaSpecs || String(baseSpecs.summary || '').trim();
+  const resolvedNotes = metaNotes || String(baseSpecs.notes || item?.notes || '').trim();
+
+  return {
+    cleanFeatures,
+    hasColorPalette: resolvedColor,
+    notes: resolvedNotes,
+    specifications: {
+      ...baseSpecs,
+      summary: resolvedSummary,
+      notes: resolvedNotes,
+      ...(typeof resolvedColor === 'boolean' ? { hasColorPalette: resolvedColor } : {})
+    }
+  };
+};
+
 const normalizeCategoryOnItem = (item) => {
   const category = resolveCategoryId(item?.category);
   const images = normalizeImagesList(item);
   const parsedPrice = Number(String(item?.price ?? 0).replace(/[^\d.]/g, ''));
   const price = Number.isFinite(parsedPrice) && parsedPrice > 0 ? Math.round(parsedPrice) : 0;
+  const unpacked = unpackProductMeta(item);
   return {
     ...item,
     price,
     category,
     categoryName: CATEGORY_NAME_MAP[category],
     images,
-    imageUrl: images[0] || item?.imageUrl || ''
+    imageUrl: images[0] || item?.imageUrl || '',
+    features: unpacked.cleanFeatures,
+    notes: unpacked.notes,
+    ...(typeof unpacked.hasColorPalette === 'boolean' ? { hasColorPalette: unpacked.hasColorPalette } : {}),
+    specifications: unpacked.specifications
   };
 };
 
@@ -309,14 +370,37 @@ const normalizeProductPayload = (payload, existing = null, existingList = []) =>
   const id = existing?.id || payload.id || generateUniqueProductId(code, name, existingList);
 
   const rawFeatures = payload.features ?? existing?.features ?? [];
-  const features = Array.isArray(rawFeatures)
+  const baseFeatures = (Array.isArray(rawFeatures)
     ? rawFeatures.map((f) => String(f).trim()).filter(Boolean)
     : String(rawFeatures)
         .split('\n')
         .map((f) => f.trim())
-        .filter(Boolean);
+        .filter(Boolean)
+  ).filter((line) => !isMetaFeature(line));
 
   const specs = payload.specifications || existing?.specifications || {};
+  const resolvedHasColorPalette =
+    typeof payload.hasColorPalette === 'boolean'
+      ? payload.hasColorPalette
+      : typeof specs.hasColorPalette === 'boolean'
+      ? specs.hasColorPalette
+      : typeof existing?.hasColorPalette === 'boolean'
+      ? existing.hasColorPalette
+      : existing?.specifications?.hasColorPalette;
+  const resolvedSummary = (specs.summary ?? existing?.specifications?.summary ?? '').trim();
+  const resolvedNotes = (payload.notes ?? specs.notes ?? existing?.notes ?? existing?.specifications?.notes ?? '').trim();
+
+  // Pack extended fields into features[] so backend MongoDB schema persists them reliably
+  const features = [...baseFeatures];
+  if (typeof resolvedHasColorPalette === 'boolean') {
+    features.push(`${META_COLOR_PREFIX}${resolvedHasColorPalette ? '1' : '0'}`);
+  }
+  if (resolvedSummary) {
+    features.push(`${META_SPECS_PREFIX}${resolvedSummary}`);
+  }
+  if (resolvedNotes) {
+    features.push(`${META_NOTES_PREFIX}${resolvedNotes}`);
+  }
 
   let images;
   if (Array.isArray(payload.images)) {
@@ -346,28 +430,17 @@ const normalizeProductPayload = (payload, existing = null, existingList = []) =>
     description: (payload.description ?? existing?.description ?? payload.summary ?? '').trim(),
     features,
     application: (payload.application ?? existing?.application ?? '').trim(),
-    notes: (payload.notes ?? specs.notes ?? existing?.notes ?? existing?.specifications?.notes ?? '').trim(),
-    hasColorPalette:
-      typeof payload.hasColorPalette === 'boolean'
-        ? payload.hasColorPalette
-        : typeof specs.hasColorPalette === 'boolean'
-        ? specs.hasColorPalette
-        : typeof existing?.hasColorPalette === 'boolean'
-        ? existing.hasColorPalette
-        : existing?.specifications?.hasColorPalette,
+    notes: resolvedNotes,
+    ...(typeof resolvedHasColorPalette === 'boolean' ? { hasColorPalette: resolvedHasColorPalette } : {}),
     specifications: {
-      summary: (specs.summary ?? '').trim(),
-      notes: (specs.notes ?? payload.notes ?? '').trim(),
+      summary: resolvedSummary,
+      notes: resolvedNotes,
       capacity: (specs.capacity ?? '').trim(),
       base: (specs.base ?? '').trim(),
       coverage: (specs.coverage ?? '').trim(),
       cureTime: (specs.cureTime ?? '').trim(),
       storage: (specs.storage ?? '').trim(),
-      ...(typeof payload.hasColorPalette === 'boolean'
-        ? { hasColorPalette: payload.hasColorPalette }
-        : typeof specs.hasColorPalette === 'boolean'
-        ? { hasColorPalette: specs.hasColorPalette }
-        : {})
+      ...(typeof resolvedHasColorPalette === 'boolean' ? { hasColorPalette: resolvedHasColorPalette } : {})
     },
     images,
     imageUrl: images[0] || '',
