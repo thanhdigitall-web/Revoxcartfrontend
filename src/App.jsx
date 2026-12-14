@@ -16,10 +16,12 @@ import { ContactPage } from './pages/Contact/ContactPage';
 import { CartPage } from './pages/Cart/CartPage';
 import { AdminDashboardPage } from './pages/Admin/AdminDashboardPage';
 import { CartProvider } from './context/CartContext';
+import { RouteSeo } from './components/common/RouteSeo';
 
 export function App() {
   return (
     <CartProvider>
+      <RouteSeo />
       <Routes>
       {/* 1. Primary Website Root with REVOX Premium Automotive Interior Painting Hero */}
       <Route path="/" element={<RootLayout />}>
