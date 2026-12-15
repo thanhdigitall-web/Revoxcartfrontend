@@ -83,6 +83,32 @@ export const PRODUCT_CATEGORY_OPTIONS = [
   { id: 'tools', name: 'Dụng cụ thi công' }
 ];
 
+const CATEGORY_URL_SLUG_MAP = {
+  plastic: 'son-nhua-noi-that',
+  leather: 'phuc-hoi-da-noi-that',
+  felt: 'phuc-hoi-ni',
+  tools: 'dung-cu-thi-cong'
+};
+
+const URL_SLUG_TO_CATEGORY_ID = Object.entries(CATEGORY_URL_SLUG_MAP).reduce((acc, [id, slug]) => {
+  acc[slug] = id;
+  return acc;
+}, {});
+
+export const getCategorySlug = (categoryId) => {
+  const cleaned = String(categoryId || '').trim();
+  if (!cleaned || cleaned === 'all') return 'all';
+  return CATEGORY_URL_SLUG_MAP[cleaned] || cleaned;
+};
+
+export const resolveCategoryFromUrl = (rawParam) => {
+  const cleaned = String(rawParam || '').trim();
+  if (!cleaned || cleaned === 'all') return 'all';
+  const lower = cleaned.toLowerCase();
+  if (URL_SLUG_TO_CATEGORY_ID[lower]) return URL_SLUG_TO_CATEGORY_ID[lower];
+  return cleaned;
+};
+
 const LEGACY_CATEGORY_MAP = {
   care: 'leather',
   supplies: 'tools'

@@ -2,13 +2,13 @@ import React, { useEffect, useState } from 'react';
 import { NavLink, Link, useLocation } from 'react-router-dom';
 import { X, ChevronRight, ChevronDown, LogOut, ShoppingCart, ShieldCheck } from 'lucide-react';
 import { RevoxLogo } from '../components/common/RevoxLogo';
-import { apiService } from '../services/apiService';
+import { apiService, getCategorySlug, resolveCategoryFromUrl } from '../services/apiService';
 import { useCart } from '../context/CartContext';
 
 export const MobileDrawer = ({ isOpen, onClose }) => {
   const { totalItems } = useCart();
   const location = useLocation();
-  const activeCat = new URLSearchParams(location.search).get('cat');
+  const activeCat = resolveCategoryFromUrl(new URLSearchParams(location.search).get('cat'));
   const [currentUser, setCurrentUser] = useState(() => apiService.getCurrentUser());
   const [productCategories, setProductCategories] = useState(() => apiService.getProductCategoryOptions());
   const [isProductsOpen, setIsProductsOpen] = useState(
@@ -146,7 +146,7 @@ export const MobileDrawer = ({ isOpen, onClose }) => {
                         return (
                           <Link
                             key={cat.id}
-                            to={`/san-pham?cat=${cat.id}`}
+                            to={`/san-pham?cat=${getCategorySlug(cat.id)}`}
                             onClick={onClose}
                             className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors ${
                               isCatActive

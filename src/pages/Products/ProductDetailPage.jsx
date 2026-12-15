@@ -21,7 +21,7 @@ import {
 } from 'lucide-react';
 import { companyInfo } from '../../data/companyInfo';
 import { useCart } from '../../context/CartContext';
-import { findProductByParam, getProductSlug } from '../../services/apiService';
+import { findProductByParam, getProductSlug, getCategorySlug } from '../../services/apiService';
 
 const NON_COLOR_KEYWORDS = [
   'vệ sinh',
@@ -222,7 +222,7 @@ export const ProductDetailPage = () => {
             className="mb-0"
             items={[
               { label: 'Sản phẩm', href: '/san-pham' },
-              { label: product.categoryName || 'Danh mục', href: `/san-pham?cat=${product.category}` },
+              { label: product.categoryName || 'Danh mục', href: `/san-pham?cat=${getCategorySlug(product.category)}` },
               { label: product.name }
             ]}
           />

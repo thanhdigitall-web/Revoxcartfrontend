@@ -81,22 +81,22 @@ export const Footer = ({ onOpenConsultation }) => {
             </h4>
             <ul className="space-y-2 text-[12.5px] text-white/70">
               <li>
-                <Link to="/san-pham?cat=plastic" className="hover:text-white transition-colors">
+                <Link to="/san-pham?cat=son-nhua-noi-that" className="hover:text-white transition-colors">
                   Sơn nhựa nội thất
                 </Link>
               </li>
               <li>
-                <Link to="/san-pham?cat=leather" className="hover:text-white transition-colors">
+                <Link to="/san-pham?cat=phuc-hoi-da-noi-that" className="hover:text-white transition-colors">
                   Phục hồi da nội thất
                 </Link>
               </li>
               <li>
-                <Link to="/san-pham?cat=felt" className="hover:text-white transition-colors">
+                <Link to="/san-pham?cat=phuc-hoi-ni" className="hover:text-white transition-colors">
                   Phục hồi nỉ
                 </Link>
               </li>
               <li>
-                <Link to="/san-pham?cat=tools" className="hover:text-white transition-colors">
+                <Link to="/san-pham?cat=dung-cu-thi-cong" className="hover:text-white transition-colors">
                   Dụng cụ thi công
                 </Link>
               </li>
@@ -345,22 +345,22 @@ export const Footer = ({ onOpenConsultation }) => {
             </h4>
             <ul className="space-y-2 text-xs sm:text-sm text-revox-neutral">
               <li>
-                <Link to="/san-pham?cat=plastic" className="hover:text-white hover:translate-x-1 inline-block transition-all">
+                <Link to="/san-pham?cat=son-nhua-noi-that" className="hover:text-white hover:translate-x-1 inline-block transition-all">
                   Sơn nhựa nội thất
                 </Link>
               </li>
               <li>
-                <Link to="/san-pham?cat=leather" className="hover:text-white hover:translate-x-1 inline-block transition-all">
+                <Link to="/san-pham?cat=phuc-hoi-da-noi-that" className="hover:text-white hover:translate-x-1 inline-block transition-all">
                   Phục hồi da nội thất
                 </Link>
               </li>
               <li>
-                <Link to="/san-pham?cat=felt" className="hover:text-white hover:translate-x-1 inline-block transition-all">
+                <Link to="/san-pham?cat=phuc-hoi-ni" className="hover:text-white hover:translate-x-1 inline-block transition-all">
                   Phục hồi nỉ
                 </Link>
               </li>
               <li>
-                <Link to="/san-pham?cat=tools" className="hover:text-white hover:translate-x-1 inline-block transition-all">
+                <Link to="/san-pham?cat=dung-cu-thi-cong" className="hover:text-white hover:translate-x-1 inline-block transition-all">
                   Dụng cụ thi công
                 </Link>
               </li>

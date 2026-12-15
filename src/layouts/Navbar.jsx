@@ -3,7 +3,7 @@ import { NavLink, Link, useLocation } from 'react-router-dom';
 import { PhoneCall, Menu, User, ShoppingCart, ShieldCheck, LogOut, ChevronDown, ChevronRight } from 'lucide-react';
 import { RevoxLogo } from '../components/common/RevoxLogo';
 import { AuthModal } from '../components/auth/AuthModal';
-import { apiService } from '../services/apiService';
+import { apiService, getCategorySlug, resolveCategoryFromUrl } from '../services/apiService';
 import { useCart } from '../context/CartContext';
 
 export const Navbar = ({ onOpenConsultation, onOpenMobileMenu }) => {
@@ -27,7 +27,7 @@ export const Navbar = ({ onOpenConsultation, onOpenMobileMenu }) => {
   const navItemRefs = useRef({});
   const location = useLocation();
   const isHome = location.pathname === '/';
-  const activeCat = new URLSearchParams(location.search).get('cat');
+  const activeCat = resolveCategoryFromUrl(new URLSearchParams(location.search).get('cat'));
 
   useEffect(() => {
     const syncUser = () => setCurrentUser(apiService.getCurrentUser());
@@ -172,7 +172,7 @@ export const Navbar = ({ onOpenConsultation, onOpenMobileMenu }) => {
                             return (
                               <Link
                                 key={cat.id}
-                                to={`/san-pham?cat=${cat.id}`}
+                                to={`/san-pham?cat=${getCategorySlug(cat.id)}`}
                                 onClick={() => setIsProductsMenuOpen(false)}
                                 className={`flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all group/item ${
                                   isCatActive

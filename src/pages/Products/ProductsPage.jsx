@@ -1,10 +1,11 @@
-import React, { useState, useMemo, useRef } from 'react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { useSearchParams, useOutletContext, Link } from 'react-router-dom';
 import { Search, Sparkles, Droplets, ShieldCheck, ArrowRight, RotateCcw } from 'lucide-react';
 import { Breadcrumb } from '../../components/common/Breadcrumb';
 import { Badge } from '../../components/common/Badge';
 import { ProductCard } from '../../components/common/ProductCard';
 import { useProducts } from '../../hooks/useProducts';
+import { getCategorySlug, resolveCategoryFromUrl } from '../../services/apiService';
 import { Reveal, StaggerContainer } from '../../components/common/Reveal';
 import { PlasticProcessGuides } from './components/PlasticProcessGuides';
 import { LeatherProcessGuides } from './components/LeatherProcessGuides';
@@ -16,15 +17,25 @@ export const ProductsPage = () => {
   const catalogTopRef = useRef(null);
   const { products, categories: productCategories } = useProducts();
 
-  const currentCategory = searchParams.get('cat') || 'all';
+  const rawCatParam = searchParams.get('cat');
+  const currentCategory = resolveCategoryFromUrl(rawCatParam);
   const [searchQuery, setSearchQuery] = useState('');
+
+  useEffect(() => {
+    if (rawCatParam && currentCategory !== 'all') {
+      const canonicalSlug = getCategorySlug(currentCategory);
+      if (rawCatParam !== canonicalSlug) {
+        setSearchParams({ cat: canonicalSlug }, { replace: true });
+      }
+    }
+  }, [rawCatParam, currentCategory, setSearchParams]);
 
   const handleCategoryChange = (catId) => {
     if (catId === 'all') {
       searchParams.delete('cat');
       setSearchParams(searchParams);
     } else {
-      setSearchParams({ cat: catId });
+      setSearchParams({ cat: getCategorySlug(catId) });
     }
 
     // If user is scrolled down into the product grid, bring them cleanly back to top of catalog
