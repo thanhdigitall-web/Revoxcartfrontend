@@ -14,7 +14,7 @@ import {
   Plus,
   Check
 } from 'lucide-react';
-import { PRODUCT_CATEGORY_OPTIONS } from '../../../services/apiService';
+import { apiService } from '../../../services/apiService';
 
 const extractProductImages = (product) => {
   if (!product) return [];
@@ -195,9 +195,51 @@ export const ProductFormPanel = ({ initialProduct, onSave, onCancelEdit, onClose
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
   const [uploadingImage, setUploadingImage] = useState(false);
+  const [categoryOptions, setCategoryOptions] = useState(() => apiService.getProductCategoryOptions());
+  const [isAddingCategory, setIsAddingCategory] = useState(false);
+  const [newCategoryName, setNewCategoryName] = useState('');
   const fileInputRef = useRef(null);
 
   const isEditing = Boolean(initialProduct);
+
+  useEffect(() => {
+    const syncCats = () => setCategoryOptions(apiService.getProductCategoryOptions());
+    syncCats();
+    window.addEventListener('revox:products-updated', syncCats);
+    return () => window.removeEventListener('revox:products-updated', syncCats);
+  }, []);
+
+  const handleCreateCategory = () => {
+    const trimmed = newCategoryName.trim();
+    if (!trimmed) return;
+    try {
+      const created = apiService.addCustomProductCategory(trimmed);
+      setCategoryOptions(apiService.getProductCategoryOptions());
+      handleChange('category', created.id);
+      setNewCategoryName('');
+    } catch (err) {
+      setError(err.message || 'Không thể thêm danh mục mới.');
+    }
+  };
+
+  const handleDeleteCategory = (cat) => {
+    if (!cat?.id) return;
+    if (categoryOptions.length <= 1) {
+      setError('Cần giữ lại ít nhất 1 danh mục sản phẩm.');
+      return;
+    }
+    if (!window.confirm(`Xóa danh mục "${cat.name}" khỏi danh sách?`)) return;
+    try {
+      apiService.deleteProductCategory(cat.id);
+      const nextOptions = apiService.getProductCategoryOptions();
+      setCategoryOptions(nextOptions);
+      if (form.category === cat.id && nextOptions[0]) {
+        handleChange('category', nextOptions[0].id);
+      }
+    } catch (err) {
+      setError(err.message || 'Không thể xóa danh mục này.');
+    }
+  };
 
   useEffect(() => {
     setForm(buildInitialForm(initialProduct));
@@ -314,11 +356,13 @@ export const ProductFormPanel = ({ initialProduct, onSave, onCancelEdit, onClose
       const parsedPrice = Number(String(form.price || '').replace(/[^\d]/g, ''));
       const price = Number.isFinite(parsedPrice) && parsedPrice > 0 ? Math.round(parsedPrice) : 0;
 
+      const selectedCatObj = categoryOptions.find((c) => c.id === form.category);
       const payload = {
         code: form.code.trim(),
         name: form.name.trim(),
         price,
         category: form.category,
+        categoryName: selectedCatObj?.name || '',
         surfaceType: form.surfaceType.trim() || 'Nội thất ô tô',
         images: finalImages,
         imageUrl: finalImages[0] || '',
@@ -593,20 +637,87 @@ export const ProductFormPanel = ({ initialProduct, onSave, onCancelEdit, onClose
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Danh mục sản phẩm <span className="text-revox-red">*</span>
-                </label>
+                <div className="flex items-center justify-between gap-2 mb-1">
+                  <label className="block text-xs font-bold text-slate-700">
+                    Danh mục sản phẩm <span className="text-revox-red">*</span>
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsAddingCategory((prev) => !prev);
+                      setNewCategoryName('');
+                    }}
+                    className="inline-flex items-center gap-1 text-[11px] font-bold text-revox-red hover:underline cursor-pointer"
+                  >
+                    <Plus className="w-3 h-3" />
+                    <span>{isAddingCategory ? 'Đóng' : 'Thêm / Xóa loại'}</span>
+                  </button>
+                </div>
                 <select
                   value={form.category}
                   onChange={(e) => handleChange('category', e.target.value)}
                   className="w-full px-3.5 py-2.5 text-xs font-semibold rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-revox-red focus:outline-none"
                 >
-                  {PRODUCT_CATEGORY_OPTIONS.map((cat) => (
+                  {categoryOptions.map((cat) => (
                     <option key={cat.id} value={cat.id}>
                       {cat.name}
                     </option>
                   ))}
                 </select>
+                {isAddingCategory && (
+                  <div className="mt-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200/90 space-y-2.5">
+                    <div className="flex items-center gap-1.5">
+                      <input
+                        type="text"
+                        value={newCategoryName}
+                        onChange={(e) => setNewCategoryName(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            handleCreateCategory();
+                          }
+                        }}
+                        placeholder="Nhập tên danh mục mới..."
+                        className="flex-1 min-w-0 px-3 py-2 text-xs rounded-xl border border-revox-red/40 bg-white focus:border-revox-red focus:outline-none"
+                        autoFocus
+                      />
+                      <button
+                        type="button"
+                        onClick={handleCreateCategory}
+                        disabled={!newCategoryName.trim()}
+                        className="px-3 py-2 rounded-xl text-xs font-bold bg-revox-red hover:bg-revox-red-hover text-white transition cursor-pointer disabled:opacity-40 shrink-0"
+                      >
+                        Thêm
+                      </button>
+                    </div>
+
+                    <div className="flex flex-wrap gap-1.5">
+                      {categoryOptions.map((cat) => (
+                        <span
+                          key={cat.id}
+                          className={`inline-flex items-center gap-1 pl-2.5 pr-1.5 py-1 rounded-lg text-[11px] font-semibold border ${
+                            form.category === cat.id
+                              ? 'bg-red-50 text-revox-red border-red-200'
+                              : 'bg-white text-slate-700 border-slate-200'
+                          }`}
+                        >
+                          <span>{cat.name}</span>
+                          {categoryOptions.length > 1 && (
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteCategory(cat)}
+                              title={`Xóa danh mục ${cat.name}`}
+                              aria-label={`Xóa danh mục ${cat.name}`}
+                              className="w-4 h-4 rounded-md hover:bg-red-100 text-slate-400 hover:text-revox-red inline-flex items-center justify-center transition cursor-pointer"
+                            >
+                              <X className="w-3 h-3" />
+                            </button>
+                          )}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
 
               <div>

@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { NavLink, Link, useLocation } from 'react-router-dom';
 import { X, ChevronRight, ChevronDown, LogOut, ShoppingCart, ShieldCheck } from 'lucide-react';
 import { RevoxLogo } from '../components/common/RevoxLogo';
-import { apiService, PRODUCT_CATEGORY_OPTIONS } from '../services/apiService';
+import { apiService } from '../services/apiService';
 import { useCart } from '../context/CartContext';
 
 export const MobileDrawer = ({ isOpen, onClose }) => {
@@ -10,15 +10,22 @@ export const MobileDrawer = ({ isOpen, onClose }) => {
   const location = useLocation();
   const activeCat = new URLSearchParams(location.search).get('cat');
   const [currentUser, setCurrentUser] = useState(() => apiService.getCurrentUser());
+  const [productCategories, setProductCategories] = useState(() => apiService.getProductCategoryOptions());
   const [isProductsOpen, setIsProductsOpen] = useState(
     location.pathname.startsWith('/san-pham')
   );
 
   useEffect(() => {
     const syncUser = () => setCurrentUser(apiService.getCurrentUser());
+    const syncCats = () => setProductCategories(apiService.getProductCategoryOptions());
     syncUser();
+    syncCats();
     window.addEventListener('revox:auth-changed', syncUser);
-    return () => window.removeEventListener('revox:auth-changed', syncUser);
+    window.addEventListener('revox:products-updated', syncCats);
+    return () => {
+      window.removeEventListener('revox:auth-changed', syncUser);
+      window.removeEventListener('revox:products-updated', syncCats);
+    };
   }, []);
 
   useEffect(() => {
@@ -133,7 +140,7 @@ export const MobileDrawer = ({ isOpen, onClose }) => {
                     }`}
                   >
                     <div className="pl-4 pr-1 py-1 space-y-1">
-                      {PRODUCT_CATEGORY_OPTIONS.map((cat) => {
+                      {productCategories.map((cat) => {
                         const isCatActive =
                           location.pathname === '/san-pham' && activeCat === cat.id;
                         return (

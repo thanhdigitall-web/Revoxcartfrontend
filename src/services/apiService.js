@@ -20,7 +20,9 @@ const STORAGE_KEYS = {
   PRODUCTS: "revox_dynamic_products",
   PRODUCT_PRICES: "revox_product_prices_cache",
   REVIEWS: "revox_customer_reviews",
-  ARTICLES: "revox_dynamic_articles"
+  ARTICLES: "revox_dynamic_articles",
+  CUSTOM_CATEGORIES: "revox_custom_product_categories",
+  HIDDEN_CATEGORIES: "revox_hidden_product_categories"
 };
 
 const readPriceOverrides = () => {
@@ -91,9 +93,105 @@ const CATEGORY_NAME_MAP = PRODUCT_CATEGORY_OPTIONS.reduce((acc, item) => {
   return acc;
 }, {});
 
+const slugifyCategoryId = (name = '') =>
+  String(name || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd')
+    .replace(/Đ/g, 'D')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 48);
+
+const readCustomCategories = () => {
+  if (typeof window === 'undefined') return [];
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.CUSTOM_CATEGORIES);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .filter((item) => item && item.id && item.name)
+      .map((item) => ({
+        id: String(item.id).trim(),
+        name: String(item.name).trim(),
+        isCustom: true
+      }));
+  } catch {
+    return [];
+  }
+};
+
+const writeCustomCategories = (list) => {
+  if (typeof window === 'undefined') return;
+  try {
+    localStorage.setItem(STORAGE_KEYS.CUSTOM_CATEGORIES, JSON.stringify(list));
+  } catch {
+    // ignore storage quota error
+  }
+  notifyProductsUpdated();
+};
+
+const readHiddenCategories = () => {
+  if (typeof window === 'undefined') return [];
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.HIDDEN_CATEGORIES);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.map((id) => String(id).trim()).filter(Boolean) : [];
+  } catch {
+    return [];
+  }
+};
+
+const writeHiddenCategories = (ids) => {
+  if (typeof window === 'undefined') return;
+  try {
+    localStorage.setItem(STORAGE_KEYS.HIDDEN_CATEGORIES, JSON.stringify([...new Set(ids)]));
+  } catch {
+    // ignore storage quota error
+  }
+  notifyProductsUpdated();
+};
+
+const getAllProductCategories = (productList = null) => {
+  const hiddenSet = new Set(readHiddenCategories());
+  const byId = new Map();
+  PRODUCT_CATEGORY_OPTIONS.forEach((cat) => {
+    if (!hiddenSet.has(cat.id)) {
+      byId.set(cat.id, { id: cat.id, name: cat.name, isCustom: false });
+    }
+  });
+  readCustomCategories().forEach((cat) => {
+    if (!hiddenSet.has(cat.id) && !byId.has(cat.id)) {
+      byId.set(cat.id, { id: cat.id, name: cat.name, isCustom: true });
+    }
+  });
+  const list = Array.isArray(productList) ? productList : [];
+  list.forEach((p) => {
+    const cid = String(p?.category || '').trim();
+    const cname = String(p?.categoryName || '').trim();
+    if (cid && cid !== 'all' && !LEGACY_CATEGORY_MAP[cid] && !hiddenSet.has(cid) && !byId.has(cid)) {
+      byId.set(cid, { id: cid, name: cname || cid, isCustom: true });
+    }
+  });
+  return Array.from(byId.values());
+};
+
 const resolveCategoryId = (rawCategory) => {
-  const mapped = LEGACY_CATEGORY_MAP[rawCategory] || rawCategory;
-  return CATEGORY_NAME_MAP[mapped] ? mapped : 'leather';
+  const cleaned = String(rawCategory || '').trim();
+  if (!cleaned) return 'leather';
+  if (LEGACY_CATEGORY_MAP[cleaned]) return LEGACY_CATEGORY_MAP[cleaned];
+  if (CATEGORY_NAME_MAP[cleaned]) return cleaned;
+  return cleaned;
+};
+
+const resolveCategoryName = (categoryId, fallbackName = '') => {
+  if (CATEGORY_NAME_MAP[categoryId]) return CATEGORY_NAME_MAP[categoryId];
+  const custom = readCustomCategories().find((c) => c.id === categoryId);
+  if (custom) return custom.name;
+  return String(fallbackName || '').trim() || categoryId || 'Phục hồi da nội thất';
 };
 
 const getAuthHeaders = () => {
@@ -234,10 +332,36 @@ const slugify = (text = '') =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '');
 
+export const getProductSlug = (product) => {
+  if (!product) return '';
+  const fromName = slugify(product.name || '');
+  if (fromName) return fromName;
+  return String(product.id || product._id || '').trim();
+};
+
+export const findProductByParam = (products, param) => {
+  if (!Array.isArray(products) || !products.length || !param) return null;
+  const raw = String(param).trim();
+  const decoded = (() => {
+    try {
+      return decodeURIComponent(raw);
+    } catch {
+      return raw;
+    }
+  })();
+  const lower = decoded.toLowerCase();
+  return (
+    products.find((p) => p.id === decoded || p._id === decoded) ||
+    products.find((p) => getProductSlug(p) === lower) ||
+    products.find((p) => String(p.id || '').toLowerCase() === lower) ||
+    null
+  );
+};
+
 const generateUniqueProductId = (code, name, existingList) => {
   const existingIds = new Set(existingList.map((p) => p.id));
-  const base = slugify(code || name) || `revox-${Date.now()}`;
-  let candidate = base.startsWith('revox-') ? base : `revox-${base}`;
+  const base = slugify(name || code) || `revox-${Date.now()}`;
+  let candidate = base;
   let suffix = 2;
   while (existingIds.has(candidate)) {
     candidate = `${base}-${suffix}`;
@@ -257,18 +381,22 @@ const normalizeImagesList = (item) => {
 const META_COLOR_PREFIX = '__REVOX_COLOR__:';
 const META_SPECS_PREFIX = '__REVOX_SPECS__:';
 const META_NOTES_PREFIX = '__REVOX_NOTES__:';
+const META_CAT_PREFIX = '__REVOX_CAT__:';
 
 const isMetaFeature = (line) =>
   typeof line === 'string' &&
   (line.startsWith(META_COLOR_PREFIX) ||
     line.startsWith(META_SPECS_PREFIX) ||
-    line.startsWith(META_NOTES_PREFIX));
+    line.startsWith(META_NOTES_PREFIX) ||
+    line.startsWith(META_CAT_PREFIX));
 
 const unpackProductMeta = (item) => {
   const rawFeatures = Array.isArray(item?.features) ? item.features : [];
   let metaColor;
   let metaSpecs = '';
   let metaNotes = '';
+  let metaCategoryId = '';
+  let metaCategoryName = '';
   const cleanFeatures = [];
 
   for (const entry of rawFeatures) {
@@ -280,6 +408,15 @@ const unpackProductMeta = (item) => {
       metaSpecs = str.slice(META_SPECS_PREFIX.length);
     } else if (str.startsWith(META_NOTES_PREFIX)) {
       metaNotes = str.slice(META_NOTES_PREFIX.length);
+    } else if (str.startsWith(META_CAT_PREFIX)) {
+      const rawCat = str.slice(META_CAT_PREFIX.length);
+      const sepIdx = rawCat.indexOf('|');
+      if (sepIdx > 0) {
+        metaCategoryId = rawCat.slice(0, sepIdx).trim();
+        metaCategoryName = rawCat.slice(sepIdx + 1).trim();
+      } else if (rawCat.trim()) {
+        metaCategoryId = rawCat.trim();
+      }
     } else if (str.trim()) {
       cleanFeatures.push(str.trim());
     }
@@ -301,6 +438,8 @@ const unpackProductMeta = (item) => {
     cleanFeatures,
     hasColorPalette: resolvedColor,
     notes: resolvedNotes,
+    metaCategoryId,
+    metaCategoryName,
     specifications: {
       ...baseSpecs,
       summary: resolvedSummary,
@@ -311,16 +450,17 @@ const unpackProductMeta = (item) => {
 };
 
 const normalizeCategoryOnItem = (item) => {
-  const category = resolveCategoryId(item?.category);
+  const unpacked = unpackProductMeta(item);
+  const category = resolveCategoryId(unpacked.metaCategoryId || item?.category);
+  const categoryName = resolveCategoryName(category, unpacked.metaCategoryName || item?.categoryName);
   const images = normalizeImagesList(item);
   const parsedPrice = Number(String(item?.price ?? 0).replace(/[^\d.]/g, ''));
   const price = Number.isFinite(parsedPrice) && parsedPrice > 0 ? Math.round(parsedPrice) : 0;
-  const unpacked = unpackProductMeta(item);
   return {
     ...item,
     price,
     category,
-    categoryName: CATEGORY_NAME_MAP[category],
+    categoryName,
     images,
     imageUrl: images[0] || item?.imageUrl || '',
     features: unpacked.cleanFeatures,
@@ -390,6 +530,8 @@ const normalizeProductPayload = (payload, existing = null, existingList = []) =>
   const resolvedSummary = (specs.summary ?? existing?.specifications?.summary ?? '').trim();
   const resolvedNotes = (payload.notes ?? specs.notes ?? existing?.notes ?? existing?.specifications?.notes ?? '').trim();
 
+  const resolvedCategoryName = resolveCategoryName(category, payload.categoryName ?? existing?.categoryName);
+
   // Pack extended fields into features[] so backend MongoDB schema persists them reliably
   const features = [...baseFeatures];
   if (typeof resolvedHasColorPalette === 'boolean') {
@@ -400,6 +542,9 @@ const normalizeProductPayload = (payload, existing = null, existingList = []) =>
   }
   if (resolvedNotes) {
     features.push(`${META_NOTES_PREFIX}${resolvedNotes}`);
+  }
+  if (!CATEGORY_NAME_MAP[category]) {
+    features.push(`${META_CAT_PREFIX}${category}|${resolvedCategoryName}`);
   }
 
   let images;
@@ -424,7 +569,7 @@ const normalizeProductPayload = (payload, existing = null, existingList = []) =>
     name: name || 'Sản phẩm REVOX mới',
     price,
     category,
-    categoryName: CATEGORY_NAME_MAP[category] || 'Phục hồi da nội thất',
+    categoryName: resolvedCategoryName,
     surfaceType: (payload.surfaceType ?? existing?.surfaceType ?? 'Nội thất ô tô').trim(),
     summary: (payload.summary ?? existing?.summary ?? '').trim(),
     description: (payload.description ?? existing?.description ?? payload.summary ?? '').trim(),
@@ -790,13 +935,80 @@ export const apiService = {
     return readLocalProducts();
   },
 
+  getProductCategoryOptions(productList = null) {
+    const list = Array.isArray(productList) ? productList : readLocalProducts();
+    return getAllProductCategories(list);
+  },
+
+  addCustomProductCategory(name) {
+    const cleanName = String(name || '').normalize('NFC').trim();
+    if (!cleanName) {
+      throw new Error('Vui lòng nhập tên danh mục sản phẩm.');
+    }
+    const baseSlug = slugifyCategoryId(cleanName) || `nhom-${Date.now()}`;
+    const hidden = readHiddenCategories();
+    const defaultMatch = PRODUCT_CATEGORY_OPTIONS.find(
+      (c) => c.name.toLowerCase() === cleanName.toLowerCase() || c.id === baseSlug
+    );
+    if (defaultMatch && hidden.includes(defaultMatch.id)) {
+      writeHiddenCategories(hidden.filter((id) => id !== defaultMatch.id));
+      return { id: defaultMatch.id, name: defaultMatch.name, isCustom: false };
+    }
+    const existingAll = getAllProductCategories(readLocalProducts());
+    const dupByName = existingAll.find(
+      (c) => c.name.toLowerCase() === cleanName.toLowerCase()
+    );
+    if (dupByName) {
+      return dupByName;
+    }
+    let id = baseSlug;
+    let suffix = 2;
+    while (existingAll.some((c) => c.id === id)) {
+      id = `${baseSlug}-${suffix}`;
+      suffix += 1;
+    }
+    if (hidden.includes(id)) {
+      writeHiddenCategories(hidden.filter((hid) => hid !== id));
+    }
+    const newCat = { id, name: cleanName, isCustom: true };
+    const nextCustom = [...readCustomCategories().filter((c) => c.id !== id), newCat];
+    writeCustomCategories(nextCustom);
+    return newCat;
+  },
+
+  deleteProductCategory(categoryId) {
+    const targetId = String(categoryId || '').trim();
+    if (!targetId) return false;
+    const allCurrent = getAllProductCategories(readLocalProducts());
+    if (allCurrent.length <= 1) {
+      throw new Error('Cần giữ lại ít nhất 1 danh mục sản phẩm.');
+    }
+    const nextCustom = readCustomCategories().filter((c) => c.id !== targetId);
+    if (typeof window !== 'undefined') {
+      try {
+        localStorage.setItem(STORAGE_KEYS.CUSTOM_CATEGORIES, JSON.stringify(nextCustom));
+      } catch {
+        // ignore
+      }
+    }
+    const hidden = readHiddenCategories();
+    if (!hidden.includes(targetId)) {
+      writeHiddenCategories([...hidden, targetId]);
+    } else {
+      notifyProductsUpdated();
+    }
+    return true;
+  },
+
   getDynamicCategories(productList = null) {
     const list = Array.isArray(productList) ? productList : readLocalProducts();
+    const allCats = getAllProductCategories(list);
     return [
       { id: 'all', name: 'Tất cả sản phẩm', count: list.length },
-      ...PRODUCT_CATEGORY_OPTIONS.map((cat) => ({
+      ...allCats.map((cat) => ({
         id: cat.id,
         name: cat.name,
+        isCustom: Boolean(cat.isCustom),
         count: list.filter((p) => resolveCategoryId(p.category) === cat.id).length
       }))
     ];
@@ -815,6 +1027,7 @@ export const apiService = {
           } catch {
             // ignore cache quota error
           }
+          notifyProductsUpdated();
           return normalizedList;
         }
       }
@@ -829,11 +1042,18 @@ export const apiService = {
     const newProduct = normalizeProductPayload(payload, null, current);
 
     try {
-      const res = await fetch(`${API_BASE}/products`, {
+      let res = await fetch(`${API_BASE}/products`, {
         method: 'POST',
         headers: getAuthHeaders(),
         body: JSON.stringify(newProduct)
       });
+      if (!res.ok && !CATEGORY_NAME_MAP[newProduct.category]) {
+        res = await fetch(`${API_BASE}/products`, {
+          method: 'POST',
+          headers: getAuthHeaders(),
+          body: JSON.stringify({ ...newProduct, category: 'leather' })
+        });
+      }
       if (res.ok) {
         const json = await res.json();
         const rawCreated = json.data || newProduct;
@@ -859,11 +1079,18 @@ export const apiService = {
     const updatedProduct = normalizeProductPayload(payload, existing || { id }, current);
 
     try {
-      const res = await fetch(`${API_BASE}/products/${encodeURIComponent(id)}`, {
+      let res = await fetch(`${API_BASE}/products/${encodeURIComponent(id)}`, {
         method: 'PUT',
         headers: getAuthHeaders(),
         body: JSON.stringify(updatedProduct)
       });
+      if (!res.ok && !CATEGORY_NAME_MAP[updatedProduct.category]) {
+        res = await fetch(`${API_BASE}/products/${encodeURIComponent(id)}`, {
+          method: 'PUT',
+          headers: getAuthHeaders(),
+          body: JSON.stringify({ ...updatedProduct, category: 'leather' })
+        });
+      }
       if (res.ok) {
         const json = await res.json();
         const rawSaved = json.data || updatedProduct;

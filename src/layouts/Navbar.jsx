@@ -3,7 +3,7 @@ import { NavLink, Link, useLocation } from 'react-router-dom';
 import { PhoneCall, Menu, User, ShoppingCart, ShieldCheck, LogOut, ChevronDown, ChevronRight } from 'lucide-react';
 import { RevoxLogo } from '../components/common/RevoxLogo';
 import { AuthModal } from '../components/auth/AuthModal';
-import { apiService, PRODUCT_CATEGORY_OPTIONS } from '../services/apiService';
+import { apiService } from '../services/apiService';
 import { useCart } from '../context/CartContext';
 
 export const Navbar = ({ onOpenConsultation, onOpenMobileMenu }) => {
@@ -21,6 +21,7 @@ export const Navbar = ({ onOpenConsultation, onOpenMobileMenu }) => {
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const [isProductsMenuOpen, setIsProductsMenuOpen] = useState(false);
   const [currentUser, setCurrentUser] = useState(null);
+  const [productCategories, setProductCategories] = useState(() => apiService.getProductCategoryOptions());
   const [indicator, setIndicator] = useState({ left: 0, width: 0, visible: false });
   const navListRef = useRef(null);
   const navItemRefs = useRef({});
@@ -30,9 +31,15 @@ export const Navbar = ({ onOpenConsultation, onOpenMobileMenu }) => {
 
   useEffect(() => {
     const syncUser = () => setCurrentUser(apiService.getCurrentUser());
+    const syncCats = () => setProductCategories(apiService.getProductCategoryOptions());
     syncUser();
+    syncCats();
     window.addEventListener('revox:auth-changed', syncUser);
-    return () => window.removeEventListener('revox:auth-changed', syncUser);
+    window.addEventListener('revox:products-updated', syncCats);
+    return () => {
+      window.removeEventListener('revox:auth-changed', syncUser);
+      window.removeEventListener('revox:products-updated', syncCats);
+    };
   }, []);
 
   useEffect(() => {
@@ -160,7 +167,7 @@ export const Navbar = ({ onOpenConsultation, onOpenMobileMenu }) => {
                         }`}
                       >
                         <div className="space-y-0.5">
-                          {PRODUCT_CATEGORY_OPTIONS.map((cat) => {
+                          {productCategories.map((cat) => {
                             const isCatActive = location.pathname === '/san-pham' && activeCat === cat.id;
                             return (
                               <Link

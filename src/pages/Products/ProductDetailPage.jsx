@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { companyInfo } from '../../data/companyInfo';
 import { useCart } from '../../context/CartContext';
+import { findProductByParam, getProductSlug } from '../../services/apiService';
 
 const NON_COLOR_KEYWORDS = [
   'vệ sinh',
@@ -89,7 +90,15 @@ export const ProductDetailPage = () => {
   const { products } = useProducts();
   const { addItem } = useCart();
 
-  const product = products.find((p) => p.id === id) || products[0];
+  const matchedProduct = findProductByParam(products, id);
+  const product = matchedProduct || products[0];
+  const canonicalSlug = getProductSlug(product);
+
+  useEffect(() => {
+    if (matchedProduct && canonicalSlug && id !== canonicalSlug) {
+      navigate(`/san-pham/${canonicalSlug}`, { replace: true });
+    }
+  }, [matchedProduct, canonicalSlug, id, navigate]);
   const fallbackImage = '/images/products/home/revox-vpl-4kg-800.webp';
   const galleryImages = (() => {
     if (Array.isArray(product?.images) && product.images.length > 0) {

@@ -6,15 +6,78 @@ import { ProductCard } from '../../../components/common/ProductCard';
 import { Badge } from '../../../components/common/Badge';
 import { Reveal, StaggerContainer } from '../../../components/common/Reveal';
 
+const CORE_CATEGORY_ORDER = ['plastic', 'leather', 'felt'];
+
+const pickBestRepresentative = (items) => {
+  if (!items.length) return null;
+  const score = (p) => {
+    const name = String(p?.name || '').normalize('NFC').toLowerCase();
+    const code = String(p?.code || '').toLowerCase();
+    let s = 0;
+    if (name.startsWith('sơn ') || /\bsơn\b/.test(name)) s += 4;
+    if (['vpl', 'dl-1', 'dl1', 'dn-1', 'tpl', 'fvn'].includes(code)) s += 3;
+    if (p?.isFeatured) s += 2;
+    return s;
+  };
+  return [...items].sort((a, b) => score(b) - score(a))[0];
+};
+
+const buildDiverseFeaturedProducts = (productsData, productCategories) => {
+  const colorMeterCat = productCategories.find(
+    (c) =>
+      c.id !== 'all' &&
+      (c.id.includes('do-mau') ||
+        String(c.name || '').normalize('NFC').toLowerCase().includes('đo màu'))
+  );
+
+  const orderedCatIds = [
+    ...CORE_CATEGORY_ORDER,
+    ...(colorMeterCat ? [colorMeterCat.id] : []),
+    ...productCategories
+      .map((c) => c.id)
+      .filter(
+        (id) =>
+          id !== 'all' &&
+          !CORE_CATEGORY_ORDER.includes(id) &&
+          id !== colorMeterCat?.id &&
+          id !== 'tools'
+      ),
+    'tools'
+  ];
+
+  const picked = [];
+  const pickedIds = new Set();
+
+  for (const catId of orderedCatIds) {
+    if (picked.length >= 4) break;
+    const group = productsData.filter((p) => p.category === catId && !pickedIds.has(p.id));
+    const rep = pickBestRepresentative(group);
+    if (rep) {
+      picked.push(rep);
+      pickedIds.add(rep.id);
+    }
+  }
+
+  // Fallback fill if fewer than 4 categories have products
+  if (picked.length < 4) {
+    for (const p of productsData) {
+      if (picked.length >= 4) break;
+      if (!pickedIds.has(p.id)) {
+        picked.push(p);
+        pickedIds.add(p.id);
+      }
+    }
+  }
+
+  return picked;
+};
+
 export const FeaturedProducts = ({ onOpenQuote }) => {
   const [selectedCat, setSelectedCat] = useState('all');
   const { products: productsData, categories: productCategories } = useProducts();
 
-  const featuredList = productsData.filter((p) => p.isFeatured);
-  const sourceAll = featuredList.length >= 4 ? featuredList : productsData;
-
   const filteredProducts = (selectedCat === 'all'
-    ? sourceAll.slice(0, 4)
+    ? buildDiverseFeaturedProducts(productsData, productCategories)
     : productsData.filter(p => p.category === selectedCat).slice(0, 4)
   );
 

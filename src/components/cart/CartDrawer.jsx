@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { getProductSlug } from '../../services/apiService';
 import {
   X,
   ShoppingCart,
@@ -149,7 +150,7 @@ export const CartDrawer = () => {
                 >
                   {/* Thumbnail */}
                   <Link
-                    to={`/san-pham/${item.productId}`}
+                    to={`/san-pham/${getProductSlug({ name: item.name, id: item.productId })}`}
                     onClick={closeCart}
                     className="w-20 h-20 rounded-xl bg-revox-light border border-revox-neutral-border/60 p-1.5 flex items-center justify-center shrink-0 overflow-hidden"
                   >
@@ -174,7 +175,7 @@ export const CartDrawer = () => {
                           </span>
                         )}
                         <Link
-                          to={`/san-pham/${item.productId}`}
+                          to={`/san-pham/${getProductSlug({ name: item.name, id: item.productId })}`}
                           onClick={closeCart}
                           className="block text-xs sm:text-[13px] font-bold text-revox-dark hover:text-revox-red transition-colors line-clamp-2 leading-snug"
                         >

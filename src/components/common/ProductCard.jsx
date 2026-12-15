@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ShieldCheck, Droplets, ShoppingCart, Check } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
+import { getProductSlug } from '../../services/apiService';
 
 const formatVnd = (amount) =>
   new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(amount);
@@ -21,6 +22,7 @@ export const ProductCard = ({ product, onOpenQuote }) => {
   const description = product.description || product.summary || product.shortDesc || '';
   const productPrice = Number(product.price) > 0 ? Number(product.price) : 0;
   const displayCode = getDisplayCode(product.code);
+  const productSlug = getProductSlug(product);
 
   const handleAddToCart = (e) => {
     e.preventDefault();
@@ -34,7 +36,7 @@ export const ProductCard = ({ product, onOpenQuote }) => {
     <div className="group bg-white rounded-xl sm:rounded-2xl border border-revox-neutral-border overflow-hidden transition-all duration-300 hover:shadow-card-hover hover:-translate-y-1.5 flex flex-col h-full">
       {/* Image Container with zoom effect */}
       <Link
-        to={`/san-pham/${product.id}`}
+        to={`/san-pham/${productSlug}`}
         className="relative aspect-[10/11] sm:aspect-[4/3] bg-revox-light overflow-hidden p-1.5 sm:p-4 flex items-center justify-center"
       >
         <img
@@ -67,7 +69,7 @@ export const ProductCard = ({ product, onOpenQuote }) => {
 
       {/* Content */}
       <div className="p-3 sm:p-5 flex flex-col flex-1">
-        <Link to={`/san-pham/${product.id}`}>
+        <Link to={`/san-pham/${productSlug}`}>
           <h3 className="font-sans sm:font-heading font-medium sm:font-bold text-[13.5px] sm:text-lg text-revox-dark line-clamp-2 sm:line-clamp-1 group-hover:text-revox-red transition-colors mb-1.5 sm:mb-2 leading-snug tracking-tight">
             {product.name}
           </h3>
@@ -92,7 +94,7 @@ export const ProductCard = ({ product, onOpenQuote }) => {
         {/* Price & Add to Cart Row */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 sm:gap-2 mt-auto">
           <Link
-            to={`/san-pham/${product.id}`}
+            to={`/san-pham/${productSlug}`}
             className="flex items-center justify-start min-w-0"
           >
             {productPrice > 0 ? (

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { getProductSlug } from '../../services/apiService';
 import {
   ShoppingCart,
   Trash2,
@@ -284,7 +285,7 @@ export const CartPage = () => {
                     >
                       <div className="flex gap-3 sm:gap-3.5 flex-1 min-w-0">
                         <Link
-                          to={`/san-pham/${item.productId}`}
+                          to={`/san-pham/${getProductSlug({ name: item.name, id: item.productId })}`}
                           className="w-[70px] h-[70px] sm:w-24 sm:h-24 rounded-xl bg-revox-light border border-revox-neutral-border/70 p-1.5 sm:p-2 flex items-center justify-center shrink-0 overflow-hidden"
                         >
                           <img
@@ -311,7 +312,7 @@ export const CartPage = () => {
                           </div>
 
                           <Link
-                            to={`/san-pham/${item.productId}`}
+                            to={`/san-pham/${getProductSlug({ name: item.name, id: item.productId })}`}
                             className="block text-[13.5px] sm:text-base font-bold text-revox-dark hover:text-revox-red transition-colors leading-snug"
                           >
                             {item.name}

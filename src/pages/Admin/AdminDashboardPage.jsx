@@ -23,7 +23,7 @@ import {
   Menu,
   ShoppingCart
 } from 'lucide-react';
-import { apiService, ARTICLE_CATEGORY_OPTIONS } from '../../services/apiService';
+import { apiService, ARTICLE_CATEGORY_OPTIONS, getProductSlug } from '../../services/apiService';
 import { useProducts } from '../../hooks/useProducts';
 import { useReviews } from '../../hooks/useReviews';
 import { useArticles } from '../../hooks/useArticles';
@@ -978,7 +978,7 @@ export const AdminDashboardPage = () => {
 
                             <div className="pt-2 border-t border-slate-200/70 flex items-center justify-end gap-1.5">
                               <Link
-                                to={`/san-pham/${prodId}`}
+                                to={`/san-pham/${getProductSlug(product)}`}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-600 font-bold text-[11px] inline-flex items-center gap-1"
@@ -1110,7 +1110,7 @@ export const AdminDashboardPage = () => {
                             <td className="py-3.5 px-4">
                               <div className="flex items-center justify-end gap-1.5">
                                 <Link
-                                  to={`/san-pham/${prodId}`}
+                                  to={`/san-pham/${getProductSlug(product)}`}
                                   target="_blank"
                                   rel="noopener noreferrer"
                                   className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 transition"
