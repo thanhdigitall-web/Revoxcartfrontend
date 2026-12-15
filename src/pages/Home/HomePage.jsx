@@ -6,7 +6,6 @@ import { AboutSection } from './components/AboutSection';
 import { FeaturedProducts } from './components/FeaturedProducts';
 import { SolutionsSection } from './components/SolutionsSection';
 import { DetailHarmonySection } from './components/DetailHarmonySection';
-import { ProductHighlights } from './components/ProductHighlights';
 import { ProjectsShowcase } from './components/ProjectsShowcase';
 import { ProcessTimeline } from './components/ProcessTimeline';
 import { KnowledgePreview } from './components/KnowledgePreview';
@@ -34,10 +33,7 @@ export const HomePage = () => {
       {/* Section 6: Màu sắc và bề mặt cùng hài hòa (#details) */}
       <DetailHarmonySection />
 
-      {/* Section 7: Điểm nổi bật của sản phẩm */}
-      <ProductHighlights />
-
-      {/* Section 8: Dự án & hình ảnh hoàn thiện */}
+      {/* Section 7: Dự án & hình ảnh hoàn thiện */}
       <ProjectsShowcase />
 
       {/* Section 9: Quy trình ứng dụng sản phẩm 4 bước (Desktop only on Home — moved to /gioi-thieu on mobile) */}
